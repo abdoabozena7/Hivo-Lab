@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+ui/dist/
+ui/node_modules/
+results/*.db
+results/runs/*.json
+.DS_Store
+Thumbs.db

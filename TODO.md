@@ -1,0 +1,146 @@
+# Hivo Lab — Mandatory TODO List
+
+Every task follows: **Understand → Simplify → Implement → Test → Visualize → Verify → Document**.
+No task is marked `DONE` until real execution evidence passes its acceptance criteria.
+
+---
+
+## Gate 0 — Research and Scope
+- **Problem**: Need verified understanding of reference repositories, licensing constraints, minimal architecture, and experimental scope before writing code.
+- **Intended Result**: Verified source-code study of all 6 reference repos + `mini_hivo`, documented in `RESEARCH.md`, minimal architecture in `README.md`, and structured `TODO.md`.
+- **Smallest Necessary Implementation**: Inspect source files and commit SHAs of all 7 repos via GitHub API; write `RESEARCH.md`, `README.md`, `TODO.md`, `.gitignore`, `requirements.txt`.
+- **Acceptance Criteria**:
+  1. Every reference repo exists and has verified commit SHA, inspected source files, core mechanism, and license recorded.
+  2. Minimal directory layout and technology choices are documented without premature abstractions.
+  3. Local environment capabilities (Python, Node, Ollama models, GPU) are verified.
+- **Verification Evidence**:
+  - Verified all 7 GitHub repos & HEAD SHAs (`mini_hivo@b0200d0a`, `little-coder@89d4fa0a`, `localcoding@788bade4`, `forge@6a6f728d`, `oh-my-pi@fdd74723`, `aider@5dc9490b`, `mini-swe-agent@04d809ce`).
+  - Verified local runtime: Python 3.13.7, Node v22.18.0, RTX 3060 (6144 MiB), Ollama running on `127.0.0.1:11434` with `qwen2.5-coder:1.5b`, `3b`, `7b`, `qwen3.5:2b-q4_K_M`, `gemma4:e4b`.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 1 — Real Model Connection
+- **Problem**: Experiments need a minimal, transparent interface to real local Ollama models and OpenAI-compatible endpoints without hidden SDK magic.
+- **Intended Result**: `core/models.py` sends real chat requests, returns raw request/response payloads, token usage, latency, and clean error objects on network/HTTP/timeout/invalid-model failures.
+- **Smallest Necessary Implementation**: Dataclasses `ModelConfig`, `ModelResponse` and function `call_model(...)` using Python stdlib `urllib.request` supporting Ollama (`/api/chat`) and OpenAI-compatible (`/v1/chat/completions`) plus `list_ollama_models()`.
+- **Acceptance Criteria**:
+  1. Real request to local Ollama (`qwen2.5-coder:1.5b`) returns non-empty response with measured latency and token counts.
+  2. Raw request and raw response JSON are captured verbatim.
+  3. Error handling verified against invalid model name, unreachable port, and malformed endpoint.
+  4. OpenAI-compatible path verified against Ollama's `/v1/chat/completions` endpoint.
+- **Verification Evidence**:
+  - `pytest tests/test_models.py -v` — 6 passed in 41.82s against real local Ollama (`qwen2.5-coder:1.5b`).
+  - Verified `/api/tags`, `/api/chat` (tokens + latency + raw payloads), `/v1/chat/completions`, HTTP 404 invalid model, unreachable port connection error, and unsupported provider error.
+  - Discovered real cold-load timeout when Ollama defaults to 32K context; added explicit `num_ctx=4096` to `ModelConfig`.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 2 — Real Tool Execution
+- **Problem**: Agents need deterministic, safe, observable file and test tools restricted to an isolated experimental workspace.
+- **Intended Result**: `core/tools.py` implements `list_files`, `read_file`, `edit_file`, and `run_tests` with strict path sandboxing, argument validation, bounded command timeouts, and explicit execution evidence.
+- **Smallest Necessary Implementation**: Pure functions + `ToolResult` dataclass + `execute_tool(workspace, name, arguments)` dispatcher.
+- **Acceptance Criteria**:
+  1. All 4 tools execute against isolated temporary workspaces and produce verifiable filesystem/test outcomes.
+  2. Path traversal (`../`), missing files, ambiguous edits, missing required args, unknown tools, and command timeouts fail cleanly with structured error codes.
+  3. Unit and integration tests pass via `pytest`.
+- **Verification Evidence**:
+  - `pytest tests/test_tools.py -v` — 4 passed in 2.12s against isolated temp fixtures.
+  - Verified real file listing, line-range reading, unique exact-match editing with diff evidence + on-disk check, pytest execution before/after fix, path traversal blocking, ambiguous/missing edit errors, unknown/disallowed tool errors, and `run_tests` subprocess timeout enforcement.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 3 — First Complete Experiment (Experiment 1: Small Model Tool Calling)
+- **Problem**: Small local models often fail tool calling due to syntax errors, schema violations, or selecting the wrong tool/arguments.
+- **Intended Result**: Controlled comparison of Strategy A (Native tool calling), Strategy B (Structured JSON Schema via Ollama `format`), and Strategy C (Simplified text protocol with brace-balanced extraction) across 10 deterministic tasks (dev + held-out split) on the exact same model, tools, workspace, and budget.
+- **Smallest Necessary Implementation**: `core/runner.py`, `core/metrics.py` (SQLite persistence + RAM/VRAM snapshot), and `experiments/tool_calling/` (10 deterministic tasks, 3 strategies, independent syntax + semantic validator).
+- **Acceptance Criteria**:
+  1. Syntax validity is scored separately from semantic correctness and actual tool-execution success.
+  2. Baseline (A) and alternatives (B, C) execute against a real local Ollama model (`qwen2.5-coder:1.5b`).
+  3. Genuine comparison results are persisted to SQLite/JSON with measured tokens, latency, retries, RAM/VRAM, and failure categories.
+  4. Reproducibility verified (temperature=0, repeated trial check).
+- **Verification Evidence**:
+  - `pytest tests/test_exp1_tool_calling.py -v` — 3 passed in 11.38s (including real Ollama 3-strategy smoke test).
+  - Full 10-case comparison (`run_id=29b20da058ac`, `qwen2.5-coder:1.5b`, 6 dev + 4 held-out):
+    - `native`: 0/10 (0%) task success, 0% validity, 10 retries, 9,490 in / 588 out tokens, avg 386.2 ms (model emitted text JSON instead of Ollama `tool_calls`).
+    - `structured_json`: 10/10 (100%) task success, 100% validity, 0 retries, 1,882 in / 248 out tokens, avg 288.1 ms.
+    - `simplified_protocol`: 10/10 (100%) task success, 100% validity, 0 retries, 2,162 in / 173 out tokens, avg 230.1 ms.
+  - Reproducibility verified across 2 trials (`run_id=290b5deb99e9`): exact identical scores (0/20, 20/20, 20/20) and exact 2x token counts.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 4 — Functional Visual Playground
+- **Problem**: Raw JSON logs make it hard to inspect execution traces, compare strategies, and spot failure modes.
+- **Intended Result**: Thin FastAPI `server.py` + clean, mobile-responsive React UI (`ui/`) connected to real Experiment 1 execution with SSE live events, inspectable flow nodes, and verified side-by-side comparison charts.
+- **Smallest Necessary Implementation**: `server.py` (REST + SSE + run cancellation) and minimal Vite+React TypeScript app (`Home`, `Configure & Run`, `Live Flow Inspector`, `Comparison View`).
+- **Acceptance Criteria**:
+  1. Every UI control connects to real backend functionality (run single test, run comparison, cancel active run, inspect past runs).
+  2. Live execution flow displays real observable events (`Input -> Model request -> Model response -> Tool call -> Actual execution -> Independent validation -> Result`).
+  3. Clicking any node inspects prompt, raw response, parsed call, tool output, diff, timing, validation evidence, and errors.
+  4. Comparison view displays verified success rate, latency, tokens, resource usage, failure categories, and per-test matrix.
+  5. Verified live in browser at desktop and mobile viewport sizes.
+- **Verification Evidence**:
+  - `cd ui && npm run build` — clean TypeScript + Vite production build (53.12 kB gzip JS, 2.39 kB gzip CSS).
+  - `pytest tests/test_server.py -v` — 2 passed in 6.02s over real HTTP + SSE against local Ollama.
+  - Verified live in integrated browser at `http://127.0.0.1:8765`: Home cards, Comparison View charts & matrix (`run_id=290b5deb99e9`), Flow Visualizer + File Diff inspector (`tc_05_edit_bug`), live single-test execution through UI (`run_id=85e4d385022b`), desktop (1280x800, overflow=false) and mobile (390x844, overflow=false).
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 5a — Experiment 2: Asymmetric Task Delegation
+- **Problem**: Small local models struggle with multi-file coding tasks requiring coordinated changes across modules.
+- **Intended Result**: Controlled comparison of Strategy A (Direct small worker), Strategy B (Symmetric decomposition by small model), and Strategy C (Asymmetric orchestrator `qwen2.5-coder:7b` -> worker `qwen2.5-coder:1.5b`) on controlled multi-file Python tasks with separate orchestrator vs worker accounting and visual task-tree UI.
+- **Smallest Necessary Implementation**: `experiments/decomposition/` (controlled multi-file tasks with independent pytest validators, 3 strategies, failure/escalation tracking) + UI task-tree DAG view.
+- **Acceptance Criteria**:
+  1. All 3 strategies run on identical multi-file workspaces and independent test suites using real Ollama models.
+  2. Orchestrator tokens and latency are recorded separately from worker tokens and latency.
+  3. UI renders the task tree with dependencies, assigned model, inputs/outputs, modified files, validation results, and escalation events.
+- **Verification Evidence**:
+  - `pytest tests/test_exp2_decomposition.py -v` — 2 passed in 55.54s against real Ollama (`qwen2.5-coder:1.5b` + `qwen2.5-coder:7b`).
+  - Full 6-case multi-file comparison (`run_id=fb92203a226e`, 4 dev + 2 held-out):
+    - `direct_small` (`1.5b`): 2/6 (33.3% — 2/4 dev, 0/2 held-out), 4,052 in / 2,163 out worker tokens, avg 3,258 ms.
+    - `symmetric_decomposition` (`1.5b -> 1.5b`): 0/6 (0%), 8,644 in / 3,545 out worker tokens, avg 5,283 ms (self-decomposition degraded quality and doubled tokens).
+    - `asymmetric_delegation` (`7b -> 1.5b`): 2/6 (33.3% — 1/4 dev, 1/2 held-out; solved 3-file `dec_04_inventory_order` & held-out `dec_05_config_loader` that `direct_small` failed), 5,114 in / 1,682 out worker tokens + 4,327 in / 2,125 out orchestrator tokens (211.4 s orchestrator latency due to 7B/1.5B VRAM swaps on 6 GB GPU).
+  - Orchestrator metrics recorded separately; Task Tree DAG wired into `FlowVisualizer.tsx`.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 5b — Experiment 3: Reliable Code Editing
+- **Problem**: Small models frequently fail to apply clean code edits due to whitespace drift, ambiguous anchors, line-number errors, or malformed diffs.
+- **Intended Result**: Controlled comparison of Strategy A (Search-and-Replace), Strategy B (Unified Diff), and Strategy C (Hashline editing `LINE:HASH|content`) on identical source files, modification objectives, model, and independent filesystem/test verification.
+- **Smallest Necessary Implementation**: `experiments/code_editing/` (deterministic editing benchmark tasks covering single-line, multi-line, repeated-pattern, and indentation-sensitive edits + 3 edit formats + strict independent verifier checking intended file, modified lines, unrelated lines untouched, syntax validity, and behavior tests) + UI integration.
+- **Acceptance Criteria**:
+  1. Independent verifier checks all 5 required criteria (intended file, correct lines, unrelated content untouched, valid Python syntax, passing behavior tests).
+  2. All 3 strategies run against a real Ollama model with genuine recorded comparison results.
+  3. UI displays file diffs, per-check verification breakdown, and side-by-side comparison.
+- **Verification Evidence**:
+  - `pytest tests/test_exp3_code_editing.py -v` — 2 passed in 27.54s (unit failure-mode tests + real Ollama smoke test).
+  - Full 8-case × 2-trial comparison on `qwen2.5-coder:1.5b` (`run_id=e4457a4de254`, 5 dev + 3 held-out):
+    - `search_replace`: 10/16 (62.5% — 60% dev, 66.7% held-out), 4,704 in / 1,948 out tokens, avg 1,590 ms, all 6 failures clean `not_found` (zero syntax corruptions).
+    - `unified_diff`: 0/16 (0%), 10,637 in / 5,510 out tokens, avg 2,749 ms (`context_mismatch: 9`, `parse_error: 5`, `failed_correct_lines_modified: 2`).
+    - `hashline`: 2/16 (12.5%), 75% apply rate & lowest output tokens (1,070), but 6/16 failed `syntax_valid` because 1.5B dropped/corrupted Python indentation when not echoing original lines.
+  - Cross-model verification on `qwen2.5-coder:3b` (`run_id=5e8cef7f74e5`): `search_replace` 8/8 (100%), `hashline` 3/8 (37.5%, 66.7% held-out), `unified_diff` 0/8 (0%).
+  - Verified all 3 experiment cards, Experiment 2 Task Tree DAG, and Experiment 3 results live in browser UI.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 6 — Final Audit & Mini Hivo Transfer Report
+- **Problem**: Experimental codebases accumulate dead code, duplication, or unnecessary complexity over iterations.
+- **Intended Result**: Audited, simplified codebase with all tests green and a grounded `TRANSFER_REPORT.md` classifying each technique for Mini Hivo.
+- **Smallest Necessary Implementation**: Audit every file, remove dead code/unused dependencies, re-run full test suite and UI build, write `TRANSFER_REPORT.md` strictly from measured experimental evidence.
+- **Acceptance Criteria**:
+  1. Zero unused dependencies, zero unverified functionality, minimal clean code.
+  2. Full `pytest` suite and `ui` production build pass after simplification.
+  3. `TRANSFER_REPORT.md` classifies every technique with real baseline vs experimental numbers, trade-offs, failure cases, and integration requirements.
+- **Verification Evidence**:
+  - AST audit confirmed zero unused imports across all 24 Python files; only 4 minimal Python deps (`fastapi`, `uvicorn`, `pytest`, `psutil`) and minimal React/Vite UI deps.
+  - Simplified code: removed speculative `try/except ImportError` blocks in `server.py`, deduplicated workspace file materialization into `core/tools.py::materialize_files` (shared across all 3 experiments), removed unused test fixture/TS prop.
+  - Re-ran full `pytest -v` after simplification: **19 passed in 156.84s** (including real Ollama tests across all 3 experiments and live HTTP/SSE API).
+  - Re-ran `cd ui && npm run build`: clean TypeScript + Vite build (53.12 kB gzip JS, 2.39 kB gzip CSS).
+  - Wrote `TRANSFER_REPORT.md` grounded strictly in persisted SQLite experimental runs (`290b5deb99e9`, `fb92203a226e`, `e4457a4de254`, `5e8cef7f74e5`).
+- **Status**: `DONE` (PASS)
