@@ -1,29 +1,30 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import type { CaseResult, SubtaskNode, TraceEvent } from "../types";
+import {
+  LINK_LABELS,
+  analyzeFailure,
+  classifyPhase,
+  computeSpans,
+  isFailedEvent,
+  phaseInfo,
+  type PhaseId,
+} from "../traceUtils";
+import { DiffViewer, LazyDetails } from "./common";
+import { EventExtras } from "./TraceInspector";
+import {
+  CaseHeaderCard,
+  FailureAnalysisCard,
+  MetricsCard,
+  OutcomePill,
+  PhaseTimeline,
+  ValidationCard,
+} from "./TracePanels";
 
 interface Props {
   activeCase: CaseResult | null;
   liveEvents: TraceEvent[];
   isRunning: boolean;
-}
-
-function DiffViewer({ diff }: { diff: string }) {
-  const lines = diff.split("\n");
-  return (
-    <div className="diff-block">
-      {lines.map((line, i) => {
-        let cls = "diff-ctx";
-        if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("@@")) cls = "diff-hdr";
-        else if (line.startsWith("+")) cls = "diff-add";
-        else if (line.startsWith("-")) cls = "diff-del";
-        return (
-          <div key={i} className={`diff-line ${cls}`}>
-            {line || " "}
-          </div>
-        );
-      })}
-    </div>
-  );
+  onOpenHardware?: () => void;
 }
 
 function extractDiff(data: Record<string, unknown>): string | null {
@@ -33,11 +34,23 @@ function extractDiff(data: Record<string, unknown>): string | null {
   return null;
 }
 
-export function FlowVisualizer({ activeCase, liveEvents, isRunning }: Props) {
+export function FlowVisualizer({ activeCase, liveEvents, isRunning, onOpenHardware }: Props) {
   const events = activeCase ? activeCase.events : liveEvents;
   const taskTree: SubtaskNode[] = activeCase?.extra?.task_tree ?? [];
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
   const [selectedSubtask, setSelectedSubtask] = useState<string | null>(null);
+  const [phaseFilter, setPhaseFilter] = useState<PhaseId | null>(null);
+
+  // Opening another case must not keep a step/phase selection from the previous one.
+  useEffect(() => {
+    setSelectedStep(null);
+    setSelectedSubtask(null);
+    setPhaseFilter(null);
+  }, [activeCase]);
+
+  const phases = useMemo(() => events.map(classifyPhase), [events]);
+  const spans = useMemo(() => computeSpans(events), [events]);
+  const analysis = useMemo(() => analyzeFailure(events), [events]);
 
   const selectedEvent = useMemo(() => {
     if (events.length === 0) return null;
@@ -45,15 +58,17 @@ export function FlowVisualizer({ activeCase, liveEvents, isRunning }: Props) {
       const found = events.find((e) => e.step === selectedStep);
       if (found) return found;
     }
+    // A failed case opens on the event where the failure originated; otherwise on the latest event.
+    if (activeCase && activeCase.task_success !== true && analysis.origin) return analysis.origin;
     return events[events.length - 1];
-  }, [events, selectedStep]);
+  }, [events, selectedStep, activeCase, analysis]);
 
   const inspectedSubtask = useMemo(() => {
     if (!taskTree.length) return null;
     return taskTree.find((n) => n.id === selectedSubtask) ?? taskTree[0];
   }, [taskTree, selectedSubtask]);
 
-  if (events.length === 0 && taskTree.length === 0) {
+  if (!activeCase && events.length === 0 && taskTree.length === 0) {
     return (
       <div className="empty-state">
         {isRunning
@@ -64,9 +79,37 @@ export function FlowVisualizer({ activeCase, liveEvents, isRunning }: Props) {
   }
 
   const diffText = selectedEvent ? extractDiff(selectedEvent.data) : null;
+  const originStep = analysis.origin?.step ?? null;
+  const visibleIdx = events.map((_, i) => i).filter((i) => phaseFilter === null || phases[i] === phaseFilter);
 
   return (
     <div className="main-stack">
+      {activeCase && (
+        <CaseHeaderCard activeCase={activeCase} eventCount={events.length} onOpenHardware={onOpenHardware} />
+      )}
+
+      {events.length > 0 && (
+        <PhaseTimeline
+          events={events}
+          phases={phases}
+          spans={spans}
+          selectedStep={selectedEvent?.step ?? null}
+          originStep={originStep}
+          phaseFilter={phaseFilter}
+          onPhase={setPhaseFilter}
+          onSelect={setSelectedStep}
+        />
+      )}
+
+      <FailureAnalysisCard activeCase={activeCase} events={events} analysis={analysis} onSelect={setSelectedStep} />
+
+      {activeCase && events.length === 0 && taskTree.length === 0 && (
+        <div className="empty-state">
+          No trace events were recorded for this case
+          {activeCase.task_success === null ? " (non-evaluable cell)" : " (legacy or checkpoint-only record)"}.
+        </div>
+      )}
+
       {taskTree.length > 0 && (
         <div className="card">
           <h3 style={{ margin: "0 0 10px", fontSize: 14 }}>Delegation Task Tree</h3>
@@ -166,33 +209,55 @@ export function FlowVisualizer({ activeCase, liveEvents, isRunning }: Props) {
           <h3 style={{ margin: 0, fontSize: 14 }}>
             Observable Execution Flow {activeCase ? `— ${activeCase.case_id} (${activeCase.strategy})` : "(Live)"}
           </h3>
-          {activeCase && (
-            <span className={`pill ${activeCase.task_success ? "ok" : "err"}`}>
-              {activeCase.task_success ? "PASS" : `FAIL: ${activeCase.failure_category || "failed"}`}
-            </span>
-          )}
+          {activeCase && <OutcomePill c={activeCase} />}
         </div>
+
+        {phaseFilter && (
+          <div className="brand-sub" style={{ marginBottom: 8 }}>
+            Showing only <strong>{phaseInfo(phaseFilter).label}</strong> events ({visibleIdx.length} of {events.length}).
+          </div>
+        )}
 
         <div className="flow-split">
           <div className="flow-nodes">
-            {events.map((ev, idx) => (
-              <React.Fragment key={ev.step}>
-                {idx > 0 && <div className="flow-arrow">↓</div>}
-                <button
-                  type="button"
-                  className={`flow-node ${ev.ok ? "ok" : "err"} ${selectedEvent?.step === ev.step ? "selected" : ""}`}
-                  onClick={() => setSelectedStep(ev.step)}
-                >
-                  <div className="flow-node-top">
-                    <span>
-                      #{ev.step} · {ev.kind}
-                    </span>
-                    <span>{ev.elapsed_ms} ms</span>
-                  </div>
-                  <div className="flow-node-label">{ev.label}</div>
-                </button>
-              </React.Fragment>
-            ))}
+            {visibleIdx.map((idx, pos) => {
+              const ev = events[idx];
+              const info = phaseInfo(phases[idx]);
+              const links = analysis.links.get(ev.step) ?? [];
+              const isOrigin = ev.step === originStep;
+              return (
+                <React.Fragment key={ev.step}>
+                  {pos > 0 && <div className="flow-arrow">↓</div>}
+                  <button
+                    type="button"
+                    className={`flow-node ${ev.ok ? "ok" : "err"} ${selectedEvent?.step === ev.step ? "selected" : ""} ${
+                      isOrigin ? "origin" : ""
+                    } ${links.length > 0 ? "affected" : ""}`}
+                    onClick={() => setSelectedStep(ev.step)}
+                  >
+                    <div className="flow-node-top">
+                      <span>
+                        #{ev.step} · {ev.kind}
+                      </span>
+                      <span>{ev.elapsed_ms} ms</span>
+                    </div>
+                    <div className="flow-node-label">{ev.label}</div>
+                    <div className="flow-node-badges">
+                      <span className="phase-tag" style={{ borderColor: info.color, color: info.color }}>
+                        {info.label}
+                      </span>
+                      {isFailedEvent(ev) && !isOrigin && <span className="badge badge-err">failed</span>}
+                      {isOrigin && <span className="badge badge-err">failure origin</span>}
+                      {links.map((t) => (
+                        <span key={t} className="badge badge-info" title="Linked to the failure origin by recorded evidence">
+                          {LINK_LABELS[t]}
+                        </span>
+                      ))}
+                    </div>
+                  </button>
+                </React.Fragment>
+              );
+            })}
           </div>
 
           {selectedEvent && (
@@ -205,6 +270,17 @@ export function FlowVisualizer({ activeCase, liveEvents, isRunning }: Props) {
                   {selectedEvent.ok ? "OK" : "ERROR"} · {selectedEvent.elapsed_ms} ms
                 </span>
               </h4>
+              <div className="tag-row" style={{ marginBottom: 10 }}>
+                <span className="phase-tag" style={{ borderColor: phaseInfo(classifyPhase(selectedEvent)).color, color: phaseInfo(classifyPhase(selectedEvent)).color }}>
+                  {phaseInfo(classifyPhase(selectedEvent)).label}
+                </span>
+                {selectedEvent.step === originStep && <span className="badge badge-err">failure origin</span>}
+                {(analysis.links.get(selectedEvent.step) ?? []).map((t) => (
+                  <span key={t} className="badge badge-info">
+                    affected via {LINK_LABELS[t]}
+                  </span>
+                ))}
+              </div>
 
               <div className="kv-grid">
                 {typeof selectedEvent.data.model === "string" && (
@@ -310,14 +386,18 @@ export function FlowVisualizer({ activeCase, liveEvents, isRunning }: Props) {
                 </div>
               )}
 
-              <details>
-                <summary>Inspect Full Event Payload (JSON)</summary>
-                <pre className="code-block">{JSON.stringify(selectedEvent.data, null, 2)}</pre>
-              </details>
+              <EventExtras event={selectedEvent} events={events} onSelect={setSelectedStep} />
+
+              <LazyDetails summary="Inspect Full Event Payload (JSON)">
+                {() => <pre className="code-block">{JSON.stringify(selectedEvent.data, null, 2)}</pre>}
+              </LazyDetails>
             </div>
           )}
         </div>
       </div>
+
+      {activeCase && <ValidationCard activeCase={activeCase} />}
+      {activeCase && <MetricsCard activeCase={activeCase} />}
     </div>
   );
 }

@@ -16,6 +16,22 @@ function fmtNum(v: number | null | undefined, suffix = ""): string {
   return `${v.toLocaleString()}${suffix}`;
 }
 
+function fmtDec(v: number | null | undefined, suffix = ""): string {
+  if (v === null || v === undefined) return "Unavailable";
+  return `${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}${suffix}`;
+}
+
+/** Sums only measured per-case values; `null` when none of the cases measured the field. */
+function sumCases(run: RunRecord, strategy: string, pick: (c: CaseResult) => number | null | undefined): number | null {
+  let total: number | null = null;
+  for (const c of run.cases) {
+    if (c.strategy !== strategy) continue;
+    const v = pick(c);
+    if (typeof v === "number" && Number.isFinite(v)) total = (total ?? 0) + v;
+  }
+  return total;
+}
+
 function BarChart({
   title,
   items,
@@ -77,8 +93,35 @@ export function ComparisonView({ run, onSelectCase }: Props) {
   const uniqueCaseIds = Array.from(new Set(run.cases.map((c) => c.case_id)));
 
   const hasOrchestratorMetrics = summaries.some(
-    (s) => s.orchestrator_input_tokens !== null || s.orchestrator_output_tokens !== null
+    (s) => s.orchestrator_input_tokens != null || s.orchestrator_output_tokens != null
   );
+  const verifierByStrategy = new Map(
+    strategies.map((strategy) => [
+      strategy,
+      {
+        input: sumCases(run, strategy, (c) => c.orchestration_metrics?.verifier_input_tokens),
+        output: sumCases(run, strategy, (c) => c.orchestration_metrics?.verifier_output_tokens),
+      },
+    ])
+  );
+  const hasVerifierMetrics = summaries.some((s) => {
+    const v = verifierByStrategy.get(s.strategy);
+    return s.total_verifier_tokens != null || v?.input != null || v?.output != null;
+  });
+  const hasMissing = summaries.some((s) => (s.missing_cases ?? 0) > 0);
+  const observabilityKeys: (keyof StrategySummary)[] = [
+    "median_duration_ms",
+    "p95_duration_ms",
+    "success_per_minute",
+    "total_model_calls",
+    "total_tokens",
+    "avg_prompt_tps",
+    "avg_eval_tps",
+    "peak_vram_mib",
+    "peak_system_ram_mb",
+    "peak_server_rss_mb",
+  ];
+  const hasObservability = summaries.some((s) => observabilityKeys.some((k) => s[k] !== undefined));
 
   const resAfter = run.resources?.after;
 
@@ -93,16 +136,31 @@ export function ComparisonView({ run, onSelectCase }: Props) {
               <span className="mono">{String(run.config.model || run.config.worker_model || "unknown")}</span>
               {run.config.orchestrator_model ? ` · Orchestrator ${String(run.config.orchestrator_model)}` : ""} ·
               Status <span className="mono">{run.status}</span>
+              {run.config.budget_mode ? ` · Budget ${String(run.config.budget_mode)}` : ""}
             </div>
           </div>
         </div>
+
+        {hasMissing && (
+          <div className="banner banner-warn" role="alert" style={{ marginBottom: 12 }}>
+            <span className="banner-icon" aria-hidden="true">
+              !
+            </span>
+            <div className="banner-body">
+              <strong>Some planned cells are not evaluable (null)</strong>
+              <div>
+                Success rates use evaluable cells only; a null cell is neither a pass nor a failure. Planned yield counts every planned cell.
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="charts-grid">
           <BarChart
             title="Task Success Rate (%)"
             items={summaries.map((s) => ({
               label: s.strategy,
-              value: s.task_success_rate === null ? null : Math.round(s.task_success_rate * 100),
+              value: s.task_success_rate == null ? null : Math.round(s.task_success_rate * 100),
             }))}
             maxValue={100}
             unit="%"
@@ -112,7 +170,7 @@ export function ComparisonView({ run, onSelectCase }: Props) {
             title="Avg Execution Time (ms)"
             items={summaries.map((s) => ({
               label: s.strategy,
-              value: s.avg_duration_ms === null ? null : Math.round(s.avg_duration_ms),
+              value: s.avg_duration_ms == null ? null : Math.round(s.avg_duration_ms),
             }))}
             unit=" ms"
             color="#0f6e56"
@@ -121,7 +179,7 @@ export function ComparisonView({ run, onSelectCase }: Props) {
             title="Total Output Tokens (Worker)"
             items={summaries.map((s) => ({
               label: s.strategy,
-              value: s.output_tokens,
+              value: s.output_tokens ?? null,
             }))}
             unit=" tok"
             color="#2b5f8a"
@@ -141,6 +199,7 @@ export function ComparisonView({ run, onSelectCase }: Props) {
                 <th>Tool Exec</th>
                 <th>Worker Tokens (In / Out)</th>
                 {hasOrchestratorMetrics && <th>Orchestrator Tokens (In / Out)</th>}
+                {hasVerifierMetrics && <th>Verifier Tokens (In / Out)</th>}
                 <th>Avg Latency</th>
                 <th>Retries</th>
                 <th>Cost</th>
@@ -148,45 +207,133 @@ export function ComparisonView({ run, onSelectCase }: Props) {
               </tr>
             </thead>
             <tbody>
-              {summaries.map((s) => (
-                <tr key={s.strategy}>
-                  <td className="mono">
-                    <strong>{s.strategy}</strong>
-                  </td>
-                  <td className="mono">
-                    {fmtPct(s.task_success_rate)} ({s.passed_cases ?? 0}/{s.total_cases})
-                  </td>
-                  <td className="mono">{fmtPct(s.tool_call_validity_rate)}</td>
-                  <td className="mono">{fmtPct(s.tool_execution_success_rate)}</td>
-                  <td className="mono">
-                    {fmtNum(s.input_tokens)} / {fmtNum(s.output_tokens)}
-                  </td>
-                  {hasOrchestratorMetrics && (
+              {summaries.map((s) => {
+                const evaluable = s.evaluable_cases ?? s.total_cases;
+                const planned = s.planned_cases ?? s.total_cases;
+                const missing = s.missing_cases ?? 0;
+                const verifier = verifierByStrategy.get(s.strategy);
+                const failureCategories = s.failure_categories ?? {};
+                const missingReasons = s.missing_reasons ?? {};
+                return (
+                  <tr key={s.strategy}>
                     <td className="mono">
-                      {fmtNum(s.orchestrator_input_tokens)} / {fmtNum(s.orchestrator_output_tokens)}
+                      <strong>{s.strategy}</strong>
                     </td>
-                  )}
-                  <td className="mono">{fmtNum(s.avg_duration_ms, " ms")}</td>
-                  <td className="mono">{s.total_retries}</td>
-                  <td className="mono">{s.cost_usd === null ? "Unavailable" : `$${s.cost_usd.toFixed(4)}`}</td>
-                  <td>
-                    {Object.keys(s.failure_categories).length === 0 ? (
-                      <span className="pill ok">none</span>
-                    ) : (
-                      <div className="tag-row">
-                        {Object.entries(s.failure_categories).map(([cat, count]) => (
-                          <span key={cat} className="pill err">
-                            {cat}: {count}
-                          </span>
-                        ))}
-                      </div>
+                    <td className="mono">
+                      {fmtPct(s.task_success_rate)} ({s.passed_cases ?? 0}/{evaluable})
+                      {missing > 0 && (
+                        <div className="cell-sub warn">
+                          {missing} null of {planned} planned
+                        </div>
+                      )}
+                      {s.planned_yield_rate != null && (
+                        <div className="cell-sub">planned yield {fmtPct(s.planned_yield_rate)}</div>
+                      )}
+                    </td>
+                    <td className="mono">{fmtPct(s.tool_call_validity_rate)}</td>
+                    <td className="mono">{fmtPct(s.tool_execution_success_rate)}</td>
+                    <td className="mono">
+                      {fmtNum(s.input_tokens)} / {fmtNum(s.output_tokens)}
+                    </td>
+                    {hasOrchestratorMetrics && (
+                      <td className="mono">
+                        {fmtNum(s.orchestrator_input_tokens)} / {fmtNum(s.orchestrator_output_tokens)}
+                      </td>
                     )}
-                  </td>
-                </tr>
-              ))}
+                    {hasVerifierMetrics && (
+                      <td className="mono">
+                        {verifier?.input != null || verifier?.output != null ? (
+                          <>
+                            {fmtNum(verifier?.input)} / {fmtNum(verifier?.output)}
+                          </>
+                        ) : (
+                          <>
+                            {fmtNum(s.total_verifier_tokens)}
+                            <div className="cell-sub">total (in + out)</div>
+                          </>
+                        )}
+                      </td>
+                    )}
+                    <td className="mono">{fmtNum(s.avg_duration_ms, " ms")}</td>
+                    <td className="mono">{s.total_retries}</td>
+                    <td className="mono">{s.cost_usd == null ? "Unavailable" : `$${s.cost_usd.toFixed(4)}`}</td>
+                    <td>
+                      {Object.keys(failureCategories).length === 0 ? (
+                        <span className="pill ok">none</span>
+                      ) : (
+                        <div className="tag-row">
+                          {Object.entries(failureCategories).map(([cat, count]) => (
+                            <span key={cat} className="pill err">
+                              {cat}: {count}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {Object.keys(missingReasons).length > 0 && (
+                        <div className="tag-row" style={{ marginTop: 6 }}>
+                          {Object.entries(missingReasons).map(([reason, count]) => (
+                            <span key={reason} className="pill warn" title="Non-evaluable (null) cells, by recorded reason">
+                              null · {reason}: {count}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
+
+        {hasObservability && (
+          <>
+            <h4 style={{ margin: "16px 0 8px", fontSize: 13 }}>Observability rollups (Phase 5)</h4>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Strategy</th>
+                    <th>Median / p95 latency</th>
+                    <th>Verified success / min</th>
+                    <th>Model calls</th>
+                    <th>Total tokens</th>
+                    <th>Prompt / eval tok/s</th>
+                    <th>Peak VRAM</th>
+                    <th>Peak system RAM</th>
+                    <th>Peak server RSS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {summaries.map((s) => (
+                    <tr key={s.strategy}>
+                      <td className="mono">
+                        <strong>{s.strategy}</strong>
+                      </td>
+                      <td className="mono">
+                        {fmtNum(s.median_duration_ms, " ms")} / {fmtNum(s.p95_duration_ms, " ms")}
+                      </td>
+                      <td className="mono">{fmtDec(s.success_per_minute)}</td>
+                      <td className="mono">{fmtNum(s.total_model_calls)}</td>
+                      <td className="mono">
+                        {fmtNum(s.total_tokens)}
+                        {s.total_tokens == null && s.observed_tokens_subtotal != null && (
+                          <div className="cell-sub warn">observed subtotal {fmtNum(s.observed_tokens_subtotal)} (incomplete)</div>
+                        )}
+                      </td>
+                      <td className="mono">
+                        {fmtDec(s.avg_prompt_tps)} / {fmtDec(s.avg_eval_tps)}
+                      </td>
+                      <td className="mono">{fmtNum(s.peak_vram_mib, " MiB")}</td>
+                      <td className="mono">{fmtNum(s.peak_system_ram_mb, " MB")}</td>
+                      <td className="mono">{fmtNum(s.peak_server_rss_mb, " MB")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
 
         {resAfter && (
           <div className="kv-grid" style={{ marginTop: 14, marginBottom: 0 }}>
@@ -252,18 +399,31 @@ export function ComparisonView({ run, onSelectCase }: Props) {
                     {strategies.map((strat) => {
                       const matches = run.cases.filter((c) => c.case_id === cid && c.strategy === strat);
                       if (matches.length === 0) return <td key={strat}>—</td>;
-                      const passedCount = matches.filter((m) => m.task_success).length;
-                      const first = matches[0];
+                      const passedCount = matches.filter((m) => m.task_success === true).length;
+                      const failedCases = matches.filter((m) => m.task_success === false);
+                      const missingCases = matches.filter((m) => m.task_success === null || m.task_success === undefined);
+                      const allMissing = missingCases.length === matches.length;
+                      const first = failedCases[0] ?? matches[0];
+                      let cls = "pass";
+                      let text = `PASS${matches.length > 1 ? ` (${passedCount}/${matches.length})` : ""}`;
+                      if (allMissing) {
+                        cls = "null";
+                        text = `NULL: ${first.missing_reason || "not evaluable"}`;
+                      } else if (failedCases.length > 0) {
+                        cls = "fail";
+                        text = `FAIL: ${first.failure_category || "err"}${passedCount > 0 ? ` (${passedCount}/${matches.length} pass)` : ""}`;
+                      } else if (missingCases.length > 0) {
+                        text = `PASS (${passedCount}/${matches.length}) · ${missingCases.length} null`;
+                      }
                       return (
                         <td key={strat}>
                           <button
                             type="button"
-                            className={`matrix-btn ${passedCount === matches.length ? "pass" : "fail"}`}
+                            className={`matrix-btn ${cls}`}
+                            title={allMissing ? "Non-evaluable cell (null): not a failed attempt" : undefined}
                             onClick={() => onSelectCase(first)}
                           >
-                            {passedCount === matches.length
-                              ? `PASS${matches.length > 1 ? ` (${passedCount}/${matches.length})` : ""}`
-                              : `FAIL: ${first.failure_category || "err"}`}
+                            {text}
                           </button>
                         </td>
                       );

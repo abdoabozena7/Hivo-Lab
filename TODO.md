@@ -144,3 +144,92 @@ No task is marked `DONE` until real execution evidence passes its acceptance cri
   - Re-ran `cd ui && npm run build`: clean TypeScript + Vite build (53.12 kB gzip JS, 2.39 kB gzip CSS).
   - Wrote `TRANSFER_REPORT.md` grounded strictly in persisted SQLite experimental runs (`290b5deb99e9`, `fb92203a226e`, `e4457a4de254`, `5e8cef7f74e5`).
 - **Status**: `DONE` (PASS)
+
+---
+
+# Phase II Research Extension — Model Capability Floor & Observable Execution
+
+## Gate 7 (Phase 0) — System & Baseline Audit
+- **Problem**: Before extending Hivo Lab to study the model capability floor across 7B–32B+ models, we must verify existing functionality, baseline environment, persisted runs, and current observability gaps.
+- **Intended Result**: Full audit of current codebase, verified baseline test run, recorded Git SHA and hardware profile, and adaptive multi-agent dependency graph.
+- **Smallest Necessary Implementation**: Read-only audit of all `core/`, `experiments/`, `server.py`, `ui/`, and `results/hivo_lab.db`; execute `pytest -v` unmodified.
+- **Acceptance Criteria**:
+  1. Initial Git commit SHA and working tree status recorded.
+  2. All existing tests pass without modification.
+  3. Reusability, current readings, missing readings, and supported vs unverified claims documented.
+- **Verification Evidence**:
+  - Initial Git commit: `57eea30afe782632c34d4304d93f0289982105ee` (clean working tree).
+  - Baseline test suite: `.\.venv\Scripts\python.exe -m pytest -v` -> **19 passed in 152.40s**.
+  - Verified hardware & runtime: Windows 11 Pro (`10.0.26300`), AMD Ryzen 7 6800H (8 physical / 16 logical cores), 15.25 GB physical RAM (~4.73–5.0 GB free physical, 35.5 GB virtual commit limit), NVIDIA GeForce RTX 3060 Laptop GPU (`6144 MiB` VRAM, Driver `617.14`, CUDA `13.4`, 138W cap), Disk `C:` 57.78 GB free / `D:` 95.94 GB free, Python `3.13.7`, Ollama `0.40.22` + `llama-server.exe`.
+  - Preserved 9 existing SQLite runs in `results/hivo_lab.db` (`29b20da058ac`, `290b5deb99e9`, `b8a4627312c8`, `85e4d385022b`, `fb92203a226e`, `e4457a4de254`, `5e8cef7f74e5`, `aca32322a974`, `b2f339791571`).
+  - **What works & is reused**: `core/models.py` HTTP client, `core/tools.py` sandboxed workspace tools, `core/runner.py` event emitter, `core/metrics.py` SQLite persistence, Experiments 1–3, `server.py` SSE API, and `ui/` React playground.
+  - **Missing readings identified**: Provider timing breakdown (`load_duration`, `prompt_eval_duration`, `eval_duration`, TTFT, prompt/eval tok/s, stop reason, context occupancy/truncation, reasoning output), periodic hardware time-series separating Hivo Lab PID vs inference server PID vs whole-system + GPU util/temp/power + `/api/ps` GPU/CPU residency, workspace SHA-256 hashes, 16-category evidence-backed failure attribution, trace correlation IDs, and hidden-test workspace isolation for multi-step coding benchmarks.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 8 (Phase 1 & Protocol) — Research Methodology & Protocol Freeze
+- **Problem**: Scaling comparisons across model families and orchestration strategies are easily confounded by context leakage, unequal token/time budgets, or post-hoc threshold tuning.
+- **Intended Result**: Frozen `EXPERIMENT_PROTOCOL.md` defining RQ1–RQ7 hypotheses, confounding controls, counterfactual capability floor design, qualification thresholds, and the 30-task controlled coding benchmark protocol.
+- **Verification Evidence**:
+  - Wrote and froze `EXPERIMENT_PROTOCOL.md` (v1.0) prior to benchmark implementation and held-out runs.
+  - Audited independently in Gate Audit #1 (`agent_f_gate1_audit`) and aligned RQ1–RQ7 1-to-1 with all 7 mission questions, profile-pinned runtime adapters, hidden-test isolation, Equal-Budget vs Practical accounting, and `task_success: null` missing-cell policy.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 9 (Phase 1 & Phase 2) — Model Ladder & Runtime/Hardware Qualification
+- **Problem**: Running 7B, 14B, 20B MoE, and 32B models on a 6 GB VRAM / 15.25 GB RAM machine requires empirical measurement of Ollama, `llama.cpp` controlled offloading, and AirLLM layer-streaming viability.
+- **Intended Result**: `core/runtime.py`, `tests/test_runtime.py`, `results/runtime_qualification.json`, and `HARDWARE_REQUIREMENTS.md` with real cold/warm inference, multi-turn tool smoke tests, memory residency, and compatibility evidence.
+- **Verification Evidence**:
+  - Pulled and profiled `qwen2.5-coder:14b` (9.0 GB) and `gpt-oss:20b` (13 GB MXFP4 MoE) alongside `qwen2.5-coder:7b` (4.7 GB), `3b`, and `1.5b` while preserving `C:` free disk above 20 GiB (`37.6 GiB` remaining).
+  - Measured Ollama vs standalone `llama-server.exe` offload sweeps: `7b` doubled from 33 tok/s (default) to **65–66 tok/s** (`num_gpu=99` / `-ngl 99`; 6 paired warm probes median ratio `1.0305`); `14b` reached **8.3–8.4 tok/s** (`-ngl 30`) and **7.7 tok/s** (`num_gpu=30`) while `-ngl 99` spilled 3.3 GiB into WDDM shared memory (`4.06 tok/s`); `gpt-oss:20b` MoE achieved **16–20 tok/s** on Ollama and **24.6 tok/s** on `llama-server --n-cpu-moe 17 -lm mmap` (3× faster than dense 14B!).
+  - Tested `AirLLM 4.0.1` empirically: 4.16 s/token (0.24 tok/s) on 0.5B CPU due to per-token disk layer restreaming, incompatible with GGUF and failing `gpt-oss` MXFP4 with missing `triton` on Windows.
+  - `.\.venv\Scripts\python.exe -m pytest tests/test_runtime.py -v` -> **52 passed**.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 10 (Phase 5) — Full Execution Observability & Trace Schema
+- **Problem**: Existing runs only capture end-to-end wall latency and before/after RAM/VRAM snapshots, making causal failure attribution and hardware bottleneck diagnosis incomplete.
+- **Intended Result**: `TRACE_SCHEMA.md`, `core/observability.py`, backward-compatible instrumentation in `core/models.py`, `core/metrics.py`, `core/runner.py`, and `tests/test_observability.py`.
+- **Verification Evidence**:
+  - Implemented provider timing/streaming TTFT/thinking/context-occupancy extraction, whole-call monotonic deadlines, `ResourceMonitor` separating Lab PID vs `ollama`/`llama-server` PIDs vs host + GPU power/energy/VRAM + `/api/ps` residency, `seal_workspace_inventory` + `compute_workspace_diff`, 16-category `classify_failure`, secret redaction, and `cell_key`/`manifest_hash`-checked SQLite case checkpoints.
+  - Combined Gate Audit #1 regression suite: `.\.venv\Scripts\python.exe -m pytest tests/test_observability.py tests/test_runtime.py tests/test_tools.py -v` -> **112 passed in 65.02s**; all 9 historical SQLite runs verified intact.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 11 (Phase 3 & Phase 4) — Capability Qualification Suite & 30-Task Coding Benchmark
+- **Problem**: Need an elementary capability floor suite (10 capabilities × counterfactual context modes) and a frozen 30-task repository-level software engineering benchmark (10 atomic, 10 multi-file, 10 integration/testing) comparing `single_agent` vs `hivo_orchestrated` fairly without hidden-test leakage.
+- **Intended Result**: `experiments/qualification/`, `experiments/coding_benchmark/`, SHA-256 frozen `manifest.json` files, resumable runner, `server.py` endpoints, and deterministic tests.
+- **Verification Evidence**:
+  - Implemented 21 qualification fixtures (`Q01-D1..Q10-H1` + diagnostic `Q09-X1`) with frozen `experiments/qualification/manifest.json` and 30 repository-level coding tasks (`CB-A01..CB-I10`) with frozen `experiments/coding_benchmark/manifest.json`.
+  - Implemented strict sealed clean-copy hidden-test isolation, shared token/deadline budget enforcement, checkpoint resume, and 4 new API endpoints (`/api/capability-matrix`, `/api/orchestration-comparison`, `/api/failures`, `/api/runtime-qualification`).
+  - `.\.venv\Scripts\python.exe -m pytest tests/test_qualification.py tests/test_coding_benchmark.py -v` -> **68 passed in 94.57s** (100% of unmodified fixtures fail and 100% of canonical gold solutions pass).
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 12 (Phase 6) — Hivo Lab UI Extension (Views A–F)
+- **Problem**: Researchers need interactive visual inspection of the Capability Matrix, Model vs Orchestration comparison, Execution Trace timeline, Hardware Monitor time-series, Failure Explorer, and Deployment Requirements without breaking existing UI views.
+- **Intended Result**: Extended React UI in `ui/src/` with Views A–F backed by real API data, clean production build, and verified desktop + mobile usability.
+- **Verification Evidence**:
+  - Implemented Views A–F (`CapabilityMatrixView`, `OrchestrationComparisonView`, enhanced `FlowVisualizer` timeline & causal trace inspector, `HardwareMonitorView` SVG time-series, `FailureExplorerView` side-by-side diff/run comparator, and `DeploymentRequirementsView` separating `MEASURED` vs `UNVALIDATED` vs `NULL`).
+  - `cd ui && npm run build` passed with 0 errors and 0 warnings; verified across widths 390px, 768px, 1280px, and 1920px with zero horizontal overflow and preserved rendering of all 9 historical runs.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 13 (Phase 8) — Progressive Real Model Experiments
+- **Problem**: All conclusions must rest on real local model executions persisted in SQLite and JSON, not mocks or assumptions.
+- **Intended Result**: Executed capability qualification profiles, paired `single_agent` vs `hivo_orchestrated` benchmark runs across qualified models, secondary ablations, and repeated trials persisted in `results/`.
+- **Status**: `IN_PROGRESS`
+
+---
+
+## Gate 14 (Phase 7 & Deliverables) — Independent Scientific Audit & Final Reports
+- **Problem**: Experimental claims require independent verification of workspaces, patches, hidden-test isolation, budgets, UI accuracy, and clean-workspace reproducibility.
+- **Intended Result**: `INDEPENDENT_AUDIT_REPORT.md`, `MODEL_CAPABILITY_REPORT.md`, finalized `HARDWARE_REQUIREMENTS.md`, `TRANSFER_REPORT.md`, `TODO.md`, and green full regression suite.
+- **Status**: `PENDING`
+

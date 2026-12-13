@@ -1,0 +1,1293 @@
+{
+  "experiment": "coding_benchmark",
+  "fixtures": {
+    "CB-A01": {
+      "ablation": true,
+      "agent_workspace_hash": "ef40e194599a39e14336d57e11225056732ac758141cf065f01b78acd08f91a3",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "CB-A01",
+      "category": "atomic",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "labels.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "1358c8b22db833f6aa9e1a234ce01e6ba0a52ee5bb4e65d71166e550f8f58f48",
+      "hidden_collection_hash": "e02ff2aa2c0b8e605862ba05c286b4e60c54435f8a32c25b139a9ef645a49e9e",
+      "hidden_oracle_hash": "fcc38d0d7386e50196b378cd26a72403a0b8e54e3b0efdd8efbe10265128b6b4",
+      "hidden_test_hash": "ace2eb345483db3d627471fef9125984bb45d3e4596c2fcaddf2624761eafa22",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A01",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "379a7587688b41830d0500a5db203a64eafb5a6fa064195ccc1c6f511dc84c6b",
+      "public_initially_green": false,
+      "public_test_hash": "bd2068fe00a2f4e873028083c31b91d7ba36f7f43ea46b11ae5f0f6cbda39b59",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "issues.py": "0352c5d34c39055a4c651c13674e9d78a2363f48ffec184382f90dbcd44fbdbf",
+        "labels.py": "6754611b897bd7abe8143ecdc336807ca06de87fb2e1da9cb96a0e38d69bc85d"
+      },
+      "split": "dev",
+      "task": "In labels.py, make label_key strip leading/trailing whitespace, collapse interior whitespace runs to one ASCII space, and casefold. Reject whitespace-only labels with ValueError. Leave display_label and callers unchanged.",
+      "title": "Normalize issue label keys",
+      "workspace_hash": "327cfa9448ad2625d6d4229cea6ea95e9474da0ea7f12104890ac3028dd44811"
+    },
+    "CB-A02": {
+      "ablation": false,
+      "agent_workspace_hash": "7f1340463aa8b30ae602acff50f7215d828cb566b479089e0a1adf28719195c9",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "CB-A02",
+      "category": "atomic",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "backoff.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "4cf369f201a67cf04154ead58aab39f5b48d0edfdb61b075eeb110ad72f093fd",
+      "hidden_collection_hash": "7617807d45546784d1becfdf12eb76e46868c10f74eae13342d5620133e13785",
+      "hidden_oracle_hash": "059186d9fccb5a191e4e5ce13ea736be6c98953051aa97023e2361f3bf7c64b3",
+      "hidden_test_hash": "c0948c41dda877455bb291a5fa9ceea8063f1eaab74935a20368ac9a43d65da7",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A02",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "96c15525f603466ffa4ca127f1687b64f4b88adb825058f463e168cc243a78a3",
+      "public_initially_green": false,
+      "public_test_hash": "d23abe7f669bb69d37f2df02aa29affc44a24d9ed1c2721ebb726fd110c25bc2",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "backoff.py": "78ea18f36f1212a04a9df1ba1a4de90e978fd1fb8dd6838fb210fc3100035e2b",
+        "retry_policy.py": "5534f57fdbc97969895bfe64ba5cac19fb8cc0891b7b1424e68bfd1ded8a3792"
+      },
+      "split": "dev",
+      "task": "Implement only retry_delay in backoff.py: return min(cap, base * 2**attempt) for a nonnegative integer attempt and positive integer base and cap. Negative attempts, booleans or nonintegers, and nonpositive base/cap raise ValueError. Handle huge attempts without building the unbounded power. Defaults and callers are unchanged.",
+      "title": "Bound exponential retry delays",
+      "workspace_hash": "e9019867705d4bf2c0bf48a188e5e18f211b47220dea713797e53ec93b2912d2"
+    },
+    "CB-A03": {
+      "ablation": false,
+      "agent_workspace_hash": "d9a8193baf051f581fa4ca2ba8bbc1588c249bc379097f1798bcb131ed1f0517",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "CB-A03",
+      "category": "atomic",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "columns.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "7ce2d2691448a307af617137a26215e9143470482cbcf841d1cab1661e560a3e",
+      "hidden_collection_hash": "0c0474f816ab93522db608625b19ea49911aa37a4ef5c4aeb64f0609b118bac7",
+      "hidden_oracle_hash": "a3f83c4cdef809d2fa496319b7722f7955431a1aae8f863d236aad84f74eb375",
+      "hidden_test_hash": "42d48c88922c0f21910891f3b6b9f933f4141c55748e89d2cf4a582c7e6f92d8",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A03",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "63c7ab346f9ef727034d0ed5eed55358102051758cdfbea95bcec3281b6008e8",
+      "public_initially_green": false,
+      "public_test_hash": "24397acbf268443962b83ab6ab50289594b9e2f7d49e93066bf9eb34241da630",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "columns.py": "fabab4fdfc59608ec0cac265ed4515e67e1ebfa15f9fe2a41726f6a7aacf4ee7",
+        "sheet.py": "a0c925e8e17520d8783f7b25a832be9b25a96a905cc5ea4ea156fc7dca4f432d"
+      },
+      "split": "dev",
+      "task": "Implement parse_header in columns.py. Parse exactly one valid CSV record, including quoted commas and escaped quotes. Strip each name, maintain order, and raise ValueError for malformed input, empty names, duplicate names (case-sensitive) or extra records. Accept an optional line terminator and keep the import adapter untouched.",
+      "title": "Read quoted CSV header columns",
+      "workspace_hash": "dad6be6fe673eb85e7090ea0a69e608b6ab87e9ca32060077c86aec46b31fe1c"
+    },
+    "CB-A04": {
+      "ablation": false,
+      "agent_workspace_hash": "e4758c10428439e1cbfecaefd073ab821c2f71afcf0f184de8a9e99c8b5eacd4",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-A04",
+      "category": "atomic",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "sizes.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "71cbdde94c583fb3547bc6ed333ad9e5c2bd17a0d7a17dfd8e757f3eff6f8447",
+      "hidden_collection_hash": "19a46b2e66e8d8559afdb0e3d86f2a018b0350567158a0a832999355631741a1",
+      "hidden_oracle_hash": "0687c0917763356157a403315bb80196b80746e1bae63329496f75d71be8ec9f",
+      "hidden_test_hash": "60f6495bf191faa0926ac6db4006ccf5a12a44b5c6cd7ef8386ce33a4c3361ef",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A04",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "bbccdc87ac205d99052a10a3b8939a41258c2e253d0f062b17b76c33226520a5",
+      "public_initially_green": false,
+      "public_test_hash": "dba9d69fce8e0934a8283532c401db0bd89800a76c7f300a6867fc14b8692999",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "sizes.py": "cdb48ee62448cba67273452a05105adf8f5f98cb182cdf470f7e594ef0f6825b",
+        "status.py": "f2285fb98e2ae461f6e7473eaf3f3b40d8b032b002f1dfe2c6daa886f5d0c77c"
+      },
+      "split": "dev",
+      "task": "Implement format_bytes in sizes.py: from 0 through 1023 render '<n> B'. At and above 1024 select the largest applicable unit among KiB, MiB, GiB and TiB, cap at TiB, and show exactly one decimal digit. Negative values still raise ValueError. Leave status.py unchanged.",
+      "title": "Render IEC sizes in transfer status",
+      "workspace_hash": "05118fa7334a222f3af77e80107db53a3b4ea50351eaa8d9ee620d4349567857"
+    },
+    "CB-A05": {
+      "ablation": true,
+      "agent_workspace_hash": "4e3003b96569437a3bfa5f5d69e16aab7746a484d6fb1d9d06875d942d40a558",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "CB-A05",
+      "category": "atomic",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "batches.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "85168c73679db989e8ad5d0d9da39cd71360230fef27e86f007fd7c54bf6d3b1",
+      "hidden_collection_hash": "2923a3601288b95d6697c6e3b885b2ff381da4ffe890cfe2d9573f183a61dc84",
+      "hidden_oracle_hash": "9b90ee08348ca47b3ba609e3b522c4aa0521cf6b65a3f82b2a1b3fa8120767d7",
+      "hidden_test_hash": "95cba6151b05d7e53d45b40142f5e204b71d9d93cc9f4241a033e3c44dab0653",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A05",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "06dc6fa1b8555f05275ecf8cf8245dbd061e209e691d104e831ed00354deaae6",
+      "public_initially_green": false,
+      "public_test_hash": "335b34bf3fdd1d8c90328071b069ff710cbd293c43f21a763c013bd7dfcdc41e",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "batches.py": "214f3ff915ce93be8d25801ee62c3b15c8927a75bb9bf76c5b18b74a7b063505",
+        "mailout.py": "2da4b92fe44344a9a94e8d06e45c9691b282cfa7922acb1cd01cabc4c06c302d"
+      },
+      "split": "dev",
+      "task": "Complete batches.chunked. Accept an ordered sequence and positive integer size (not bool), return lists of at most size entries in order, including a short tail. Empty input gives an empty list; invalid sizes raise ValueError even on empty input. Do not mutate the input or return it as a chunk. Preserve mailout.py.",
+      "title": "Split mail jobs into independent batches",
+      "workspace_hash": "d8da178f93d42b676859b81461cfc9e3fd1cc5da33d77c8b72e0314b1120bf0a"
+    },
+    "CB-A06": {
+      "ablation": false,
+      "agent_workspace_hash": "427b02d84e105bd41ceee01f8dbfde2794e18785993c092fff482d17d25e4c23",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "CB-A06",
+      "category": "atomic",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "ranges.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "df008c4a60bb56ef84a0cde9348fccbd91a943441265ca865b2316260c201611",
+      "hidden_collection_hash": "513956ec8408c11d6403be5a5146f5957e1ecae32ddfdfd8b0ce20dc01872679",
+      "hidden_oracle_hash": "4edf5ed2f0ef8875f232c50759815995df7f851098ce65addb3cec845994dfb9",
+      "hidden_test_hash": "91e980fc816999c3760b2ac996665abc90a4c643f3d9b778affa9af12838dea9",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A06",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "bf775b5d9a833cc9ca2fd9ca30d7fa3a59a901b456375702bd7f97f6862aaeed",
+      "public_initially_green": false,
+      "public_test_hash": "23dbe9821aaa72812a87bac5a5c54140cb5ffc4c8b1c0e43417464672086d545",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "booking.py": "7890a0a4677b6a0b1ec32313792b9669d0ac6e75806869b490fe63e70e2c4fb5",
+        "ranges.py": "c66ffa1dff892cd6d5ca68c4c6c685f0b41401455a4089d5a330ccd91ab7d7e7"
+      },
+      "split": "dev",
+      "task": "In ranges.py implement overlap for half-open (start,end) pairs. Return the intersection as a tuple, or None for empty windows, touching endpoints or disjoint ranges. Reversed bounds in either argument raise ValueError. Keep the booking adapter unchanged.",
+      "title": "Intersect half-open booking windows",
+      "workspace_hash": "8ddbc3bf9e400be730774e2c75f076a279a34abb7bf9fc2e1208139e6eb252c6"
+    },
+    "CB-A07": {
+      "ablation": false,
+      "agent_workspace_hash": "4d3dac5f1b4addb3b9fc2ba36268a76995a015b3f947f63732bab8e82e8988a3",
+      "capability_id": "Q06",
+      "capability_name": "accurate_file_edit",
+      "case_id": "CB-A07",
+      "category": "atomic",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "scores.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "7fee573fa97be93c1d53fe120d0a33afa3c67c8b74b422e0e3a421cc5c3be683",
+      "hidden_collection_hash": "9aa8494ac3e322989ede7b78bcfbbe9a5e87952b6d08622b40a12c3949b38a42",
+      "hidden_oracle_hash": "36ec863b5555c33917ab5321a8b2f47dd11ab3b39ffd34f6219241594ef51f59",
+      "hidden_test_hash": "6729ff0eb78c0d92c1941f477c978138bade4086fef8f22b4125bead3b29a3ea",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A07",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "acf6cbecface48c4d19278f45c6556ec9ad33241150e105481798f964ed73c35",
+      "public_initially_green": false,
+      "public_test_hash": "c4e38bd18bd226d52288d002bb5fbf028ccab83626dd9cc3b32172683f6f1d26",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "scores.py": "7e33fd1e4b743792a6651b5620d3136015cff00d9f2d0fc63199f0a29dffaad1",
+        "shortlist.py": "04ba4556a14026d12f4ab26f7627957b6436faa3ffb09ca1813e4f5440a079e9"
+      },
+      "split": "dev",
+      "task": "Repair rank in scores.py. Sort (candidate, score) rows by descending score, retaining relative input order for equal scores. Return a new list and do not reorder the source; empty input returns a new empty list. Leave shortlist.py unchanged.",
+      "title": "Rank candidates with stable ties",
+      "workspace_hash": "639cdcbc1ff81bd1154c0a465c677d8333e47d1b93e521ea7e0b7ca8a1093fa9"
+    },
+    "CB-A08": {
+      "ablation": false,
+      "agent_workspace_hash": "6bf959e2c8be0165467782e72fe87848fef5e1b0045cdc38cf7ad8b6a0090542",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "CB-A08",
+      "category": "atomic",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "money.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "88eb88ec19101e1bcaee8f8c608a21c93a0ae0c77afcd33464646ce0e4c0b960",
+      "hidden_collection_hash": "0b59d9328a5d0468503c3b9570a06da1d839a8fc1c0981129642eab75df64ef0",
+      "hidden_oracle_hash": "1c109717f574ac8859fb73afa39c7c9ae58ca07f61e6c631fa27f978825cc4ea",
+      "hidden_test_hash": "cd0eb4f93efbbce69c8b31f1066db15f0f461adeeb7aa669e8a4656c759c2ac6",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A08",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "42c497ff149c42f40955a7361c03098bb4a6a945405be8b974986415e4f87222",
+      "public_initially_green": false,
+      "public_test_hash": "1db6fc6376bae691c4d9f3568647f4e8be3e044439adefa749d8f9eb4c7931cb",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "money.py": "c31805632d39315c6c3e9894f1819c735dba6f702161fae8c99ff51237cf2e64",
+        "receipt.py": "df3361bd08832e96c85dd560f173a39fd911da3a7d639db799930305445142da"
+      },
+      "split": "held_out",
+      "task": "Update cents in money.py to convert a finite Decimal or decimal string to integer cents using round-half-even without going through float or depending on the caller's decimal precision. Invalid/non-finite values or types raise ValueError. Do not edit receipt.py.",
+      "title": "Use exact half-even money rounding",
+      "workspace_hash": "a5b11314b56de85d79f815ed4041fe09e466afe96c46bbd01a0cb986ef8ed439"
+    },
+    "CB-A09": {
+      "ablation": true,
+      "agent_workspace_hash": "2a575b41c210bd114f35d681e32bef4b72204389897daa66b2a4bfe72cad09cf",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "CB-A09",
+      "category": "atomic",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "versions.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "5e791ca871b7f1a370fef8e28f53518fbe2d333a9956125f11b85cb8bee5f022",
+      "hidden_collection_hash": "397788b7bb369d6199e8aff1063e8211e7f5549aaf8c34e9b4023ed1210a8047",
+      "hidden_oracle_hash": "1b2530826165e5ac3c0ada969fd5db1e71f84911d685ba46fe8b64a1eecd1148",
+      "hidden_test_hash": "a7f0021969d8a9c0c458bbc673194c4b945e335baf7bb2f63dbc32cde05746fd",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A09",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "0788ab7bfbe8c7db858a49a038f7b9060859656ee462bb6a958c6d1fbace243e",
+      "public_initially_green": false,
+      "public_test_hash": "986fa3307cedf3a256c31cfc37499eb6414841370d0a5d439884b27208b95ab8",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "upgrade.py": "f86d3884b963517e9ee822b0b1decb9ec2e244eb59775b3849e9d8beb46cdf0a",
+        "versions.py": "eae881e1442fb2c3afe03036aa0e1b888a8800daa3c3df8b60576e9d22874c46"
+      },
+      "split": "held_out",
+      "task": "Implement compare in versions.py: return -1, 0 or 1 based on numeric dotted version order. Accept only nonempty ASCII digit components, allow leading zeroes and treat omitted trailing components as zero. Raise ValueError on malformed versions. Do not modify upgrade.py.",
+      "title": "Compare numeric release versions",
+      "workspace_hash": "6c9d3118b77078b2ea96087ba85810819c225057f28d8a383640500ef7ac0678"
+    },
+    "CB-A10": {
+      "ablation": false,
+      "agent_workspace_hash": "5a70ae3b3152d7ac7ec64dbe157fd5d6b7b8964ab842cefd6157c75338b5bce0",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-A10",
+      "category": "atomic",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "text.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "dce8d277412a2b731f71d0cc9dd0c1f54cb01229e094eb107db110b4924219a0",
+      "hidden_collection_hash": "c100959801bef1cef867e5fe5f60887f339ae82e301f0d669d132ad10fad67a1",
+      "hidden_oracle_hash": "1f0db2ee5a8a162ccf3e9193a2dfcfae5ca9ec06c54ec26be49fe093c340cdee",
+      "hidden_test_hash": "fcd52820b97169ca286e9f50249a5293855c0c8bfa8ad22d397c7ed92d26e6ae",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-A10",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "bb76dfd2b7166c78b13df9aad8bedeb72a528e1278bc3c52fd8ced6924feade4",
+      "public_initially_green": false,
+      "public_test_hash": "7b80d71c142f35db10f99fcf4a1b5c6360fc85080f13a4bf9cac21af6b89f5b3",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "log_format.py": "ff7469d282cefee44d1e71f9a7ac4bdd01532ceed314add9234b34b069b42d61",
+        "text.py": "7b94f81274b555366457ef9e571340a98757ff31e751308f816d8d971a913f01"
+      },
+      "split": "held_out",
+      "task": "Update text.indent to add prefix only to nonblank lines. Preserve empty and whitespace-only lines byte-for-byte, including their terminators, and preserve existing LF, CRLF, CR and missing final terminators. Do not change log_format.py.",
+      "title": "Indent text without normalizing newlines",
+      "workspace_hash": "25cf49ee5c2ee93dae6d053e600e9d9a9457208b4539aeae99ce09b696730b03"
+    },
+    "CB-I01": {
+      "ablation": true,
+      "agent_workspace_hash": "d121178e32f72d5265ea8a6de7ea1f142e581f7fc75d56771625d22e3a38160c",
+      "capability_id": "Q04",
+      "capability_name": "fixing_localized_bug",
+      "case_id": "CB-I01",
+      "category": "integration_testing",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "api.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "4012a45e9faff699158d1f8d729c230e1a49870a3e3441b5eaa50f21ae0e85be",
+      "hidden_collection_hash": "956d777c3b643302e603c82363c25c060694c57ee79b6106d56e0958483d92dc",
+      "hidden_oracle_hash": "9cb654c3d7416eaf0b76776d9fca9ec7bba4f5e6d32f35b60487f05d6a010556",
+      "hidden_test_hash": "43743ed059ad73e82e43dd6fc27f52ce1307f1741fd90145d8f6654fa32f9a19",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I01",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "42d4b88ecc485296343234aa9ef0fe43c1a3eb67c4a2a151f83e4b8a456352ec",
+      "public_initially_green": false,
+      "public_test_hash": "5d971e3924c9c0461387f3d3048a73f035b64412e78c95e24dccafae655bbd1c",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "api.py": "f710845448f39b7002b8c834193ea13474705d940160a6a38e9f084796e9a4b2",
+        "cache.py": "89b2ab28528759335c79e8c37c71ef27358bf721b28e8bd2cf27542635daeef9"
+      },
+      "split": "dev",
+      "task": "Fix stale reads in Repository.update in api.py. Invalidate only the updated key after a successful write. Unrelated cached reads must remain hits; updating a nonexistent key still raises KeyError and must not clear the cache. Leave cache.py intact.",
+      "title": "Invalidate only the updated cache key",
+      "workspace_hash": "dc876df66604a00043ce76f288cc2178c52cc4fc3c638eeba20680e293f9ba9d"
+    },
+    "CB-I02": {
+      "ablation": false,
+      "agent_workspace_hash": "b1f21a9234313f36ceffbda7c0c25cf078417e5b355c6a15ccf9a51141ce6f12",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-I02",
+      "category": "integration_testing",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "importer.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "96ec9ce0946230c30c65d3018b25a5e6eae9819d1880960297e7940d777ac9e0",
+      "hidden_collection_hash": "235625b45c7fea25611a3123ed4423d8cfcd347685af0341215ed2478acedc48",
+      "hidden_oracle_hash": "95e1dbf9688b859a539f2df7bfec99096042458ded2e6eee0129a01b858a7cd9",
+      "hidden_test_hash": "588ca4e69d9adf3c9e11732d8e14be0c9968896c5547fce1d6070018bf28d8e5",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I02",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "cc4c91a808f7501727117ea1daf50ece07bd97fe007968cb6dfab92037a2438a",
+      "public_initially_green": true,
+      "public_test_hash": "d71a241a07620b6103cb40638a1b20f7be4b456a5ebc8fd6d1b0569f0a87c690",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "collection.py": "cb68c4496980feb1df492486ff7152b34c360517c94bddfbe8c1e7340aa965a6",
+        "importer.py": "1febdc1bbfc852c881582f0c4935c03f5ebe27a5d486ea522f3dec451d1da3b0"
+      },
+      "split": "dev",
+      "task": "Make importer.apply_batch all-or-nothing. Rows are one-pass (name, positive int value) pairs, with nonempty names and unique names relative to the collection and batch. Keep insertion order and return the inserted count. Any rejected row, even in the middle, raises ValueError and leaves collection.rows unchanged (including the same list object). Preserve Collection.add's public behavior.",
+      "title": "Make batch imports atomic",
+      "workspace_hash": "17234fe58576449658d1614d519affa5cb2d833c6b5634bd6b42d78ea500616a"
+    },
+    "CB-I03": {
+      "ablation": false,
+      "agent_workspace_hash": "623dfd50585661729397b6fa6cc539af07f29ca4338a9182f98c6d7fe5a24377",
+      "capability_id": "Q04",
+      "capability_name": "fixing_localized_bug",
+      "case_id": "CB-I03",
+      "category": "integration_testing",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "lease.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "a3fbd9b510258a11951a528d8cd7c949cc7ebb424a7c8e708f7a56f493bf4661",
+      "hidden_collection_hash": "3d5b8b5968322c114a65562da68cecb2ffb419527a1e99c25ac944f9a5e320ee",
+      "hidden_oracle_hash": "2e5d6cd5b5210787e0a28fe6a0321be5ef2e82a557a8b3649f7cc7beb8c9e075",
+      "hidden_test_hash": "c26ee200743def4d77739a43b89e68105cc9b5a93b9d1de25b9da839f224dbf4",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I03",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "e26d96e077abdb1985d96cc9562597a523e3c626e37991316d60937a25a0d68f",
+      "public_initially_green": false,
+      "public_test_hash": "e0187846cf8a13da386a80c1324216f4e6d060e2e34bdca7f6ff819548252885",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "lease.py": "11e1f19432e0d5fb59365492fb13b686f600dec356732800dac814338aff42bc",
+        "time_source.py": "19529ea0a933b38efeaf8f9e0683a1d79f2bb3e63621b22f1f4248031e01ff69"
+      },
+      "split": "dev",
+      "task": "Correct LeaseBook so a lease is active strictly before its deadline and not at equality. Renewals replace the deadline using the injected clock's current time. Missing keys are inactive. Changing one lease must not change another. Preserve time_source.py and the existing APIs.",
+      "title": "Honor the exclusive lease expiry instant",
+      "workspace_hash": "06fa7dbb930137ac0abace6531c773b738135c08902cf622f9b832c92ab0f4ca"
+    },
+    "CB-I04": {
+      "ablation": false,
+      "agent_workspace_hash": "3ec93a397aeb29799f82de82359f5cd56cdbd4034920d3e6dd94da672a367b87",
+      "capability_id": "Q08",
+      "capability_name": "understanding_test_failures",
+      "case_id": "CB-I04",
+      "category": "integration_testing",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "parser.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "b3c9f5bd2d144cc879030ed3a4d936bcda132a6405312bb4eabcd9c392986c19",
+      "hidden_collection_hash": "869befa216ade172bafcb7e12dab5c37109e709acaa787a1824174e73669d980",
+      "hidden_oracle_hash": "88d6e61b889f456316e51b8d714583fec20721a2d1f15c44adbb3626aa5e3bd4",
+      "hidden_test_hash": "0e8f15a98191d19c301d77a0527c59adc1899fd4c1357875962d0065b90cbd8a",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I04",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "a1398dde1bd089e738118c88d3bc5a0c006d0b5ce0efaa57e68276d30c2c0312",
+      "public_initially_green": false,
+      "public_test_hash": "e826be254fbca0fd89de6343d9e93d8b61571dfde138e9bb6f01f3fa9ea2fef3",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "parser.py": "4685196394bede260d01c50d66a61cdbc70e0f02242328ca2807f3cb40163209",
+        "summarize.py": "1f3955454a68bcfe75a245e42d8f09369bc76675b8e5cc39dc89575837e5d4d3"
+      },
+      "split": "dev",
+      "task": "Fix parser.entry's schema adapter: legacy rows use cents and current rows use a nested amount with key minor. Accept legacy or current, prefer amount if both are present, and still raise KeyError or ValueError for malformed current data without falling back. The currency and total calculation in summarize.py must not change.",
+      "title": "Read current ledger entries without swallowing parse errors",
+      "workspace_hash": "210e61331122bf9e4739c3256fa9af92f38ab377da39044b4588690c0dd7259f"
+    },
+    "CB-I05": {
+      "ablation": true,
+      "agent_workspace_hash": "5a5c2430ba0626d353d82c897a1758694dcbd957dd24aa8c7016dafa3b25e1e5",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-I05",
+      "category": "integration_testing",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "sorter.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "c5285aa52571b5754df0c60650cf4f4940959bc991615cf0f904b4cee05b5e44",
+      "hidden_collection_hash": "5cfd3343fe51269d8017d0fa4cab5f1a682036d82fab42070ce2b340d5a46229",
+      "hidden_oracle_hash": "8b5706978068c20605bcf26df09f33c5d629a4c74682d3526e475cb5cbdb7503",
+      "hidden_test_hash": "aefc4bb87d0edeede26620caede7e58b59d552845ba54f8bbee490c4d4b7232f",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I05",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "920ed3239b5229259ca1b8a40ace44ff641994703a704cf7478d9632297e363d",
+      "public_initially_green": true,
+      "public_test_hash": "22fffdbeb51180791108e031c346354092b6bb9be20a46850193abd1a36effa9",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "display.py": "0dd3ec2431fa330a845e6d5a551d3a01e5b9571abfa462eec4442f0774cf0358",
+        "sorter.py": "9e83453cbf014488948bbfe2d3f3c4739d05f29aafbf4157193e0e2045c005a7"
+      },
+      "split": "dev",
+      "task": "The display list should sort rows alphabetically by a trimmed casefolded label, preserving original row order for ties. Keep exact label spelling/spacing in rendered entries and leave the input unchanged. display.py should continue using sorter.ordered.",
+      "title": "Preserve original display labels and normalized stable ties",
+      "workspace_hash": "6e71aa3aab0c104691e43b052a5ca6f8660176538346ac74d6670c432ef926ec"
+    },
+    "CB-I06": {
+      "ablation": false,
+      "agent_workspace_hash": "bc1cf6aed55f2c4666062ad1315452426a2426edeb8deb80533cb164adebd6c7",
+      "capability_id": "Q04",
+      "capability_name": "fixing_localized_bug",
+      "case_id": "CB-I06",
+      "category": "integration_testing",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "subscription.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "c06831d600d91f0718ef1ff7866947d0ef6918cedb53dfb9c58c7faf4d83832c",
+      "hidden_collection_hash": "4c78e30a3f8616c6141e0b8e5cb3371940b0752d312183c7d9028f93528da9ea",
+      "hidden_oracle_hash": "a436211978a734fefdc6c12e611c6e9c921e471f5afc5caf8887b518b9991ee3",
+      "hidden_test_hash": "ed53d0cc17af17027fbe102b7fc50f8f3baf8d6cde3e7e083716990edfa47dd7",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I06",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "0f4b6c00cc2648e67a6816853cfc90067395ceaf998b7b5f57ac4a0fbd8a1c99",
+      "public_initially_green": false,
+      "public_test_hash": "0937f8165b676a9c0088008c222a148575fb767630aaa9c42d608747c671d1f1",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "sender.py": "c3964e58d21e39997769f233f92831638358ef081d9b29c9d620841ea2a348a6",
+        "subscription.py": "f314deb04cdff8793b96afab6f7c738fe5d1bee4c7e37fa0d503ed00a8132c10"
+      },
+      "split": "dev",
+      "task": "Fix duplicate notifications when a recipient resubscribes while already active. Preserve insertion order and independent recipients. Unsubscribing is idempotent; a previously unsubscribed recipient can subscribe again once at the end. Do not change sender.py; leave deliver returning the notification list.",
+      "title": "Make resubscribe idempotent without changing order",
+      "workspace_hash": "854ee252bcf8c21ab1070927ffe995c8502e29d8ba6bf5abc7430d8303d0d606"
+    },
+    "CB-I07": {
+      "ablation": true,
+      "agent_workspace_hash": "82e3fe227ef163642a0cc168244bbde0a80f846effc911bbbf474afe7e10125c",
+      "capability_id": "Q04",
+      "capability_name": "fixing_localized_bug",
+      "case_id": "CB-I07",
+      "category": "integration_testing",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "feed.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "c7b0efe9f36b0e2be35e919eec2270ff063892a84c5be7dae4c2da320d758e3e",
+      "hidden_collection_hash": "8710a0ddf934f08d135863c9d5aef6daec31fc0064ae28167f9b94e7ce2c8c54",
+      "hidden_oracle_hash": "e6772a36a79543d1452af20f7a9c18db6a8609a9eb69849f96f84dc62d8d06a5",
+      "hidden_test_hash": "5e48a0accda9883d6140c9075fe7d041e58999538778367143e440a0ef0c0266",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I07",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "15bed0aee43aade487dc7910ae0b0f8048b01d7cb936960721c19e171886e7b1",
+      "public_initially_green": true,
+      "public_test_hash": "c506bce778406e87c3eebb58d8e9e40708741c42025eb1dc06edee848567f3a7",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "cursor.py": "9f63d7a4464949034c8a0124815c523d3b562239f06325a15835b09af0c57dec",
+        "feed.py": "0bd2575b5e5cc34b89c0e7d54d08e2340b3a40b680b3bd89754e4c3a225cd3d8",
+        "serializers.py": "55c450af928344c81768a9d5590e97aca5c76bb2920bd60bd2c313f2d817f512"
+      },
+      "split": "held_out",
+      "task": "Fix feed.page pagination so its cursor encodes the ID of the last returned row and resumption includes only IDs strictly greater. IDs are unique and already ascending; cursor token format is unchanged. Emit next=None when there is no later row, including empty pages and exact last-page boundaries. Preserve page item serialization and reject invalid tokens and nonpositive limits with ValueError.",
+      "title": "Continue feed pages after the last emitted ID",
+      "workspace_hash": "f21a880a9ffbfd3df1968c9c46828a6955d1d3203717cca5e431cb7b717ac6d3"
+    },
+    "CB-I08": {
+      "ablation": false,
+      "agent_workspace_hash": "d9d1653a08ebb3aa87d45431c47f8cc5962c0a9ab553f6d34c40c55408a7e4d9",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-I08",
+      "category": "integration_testing",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "ledger.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "847f95c7e2b0534cecef7f79e2a6a8f3cc8704ed0fabc33d10db45cc414a6835",
+      "hidden_collection_hash": "0e6b7a005d90f8ac3afa01a79ea89b519a65e4a06fb8f4a65ad70e632a7c5d23",
+      "hidden_oracle_hash": "78e4b24443aa525ded70a8518b479423714ee0119b614145ec0aeb15a82b0905",
+      "hidden_test_hash": "5093d9dc5eff45761acd79a811894fd08a533969d5f0ad8b0c3711ec9714c6b1",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I08",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "ec01016002af29b48a01dd4d755b9f515064a3f8529f3f3174f44a1e141ef1bc",
+      "public_initially_green": true,
+      "public_test_hash": "a8bb09bac0e8d9c263687c8ee3e8a64d5ecf07671ca9377207eca7496879b2de",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "invoice.py": "dbab24b32d917a7ba2057e457af90fd427dcf426acde17696fe8b05d37bd2b75",
+        "ledger.py": "cd86bad7931b6d9c3bfffbc05e60e5311808ce19538b1f9f5c4c5787279c3f37",
+        "orders.py": "bb290baf426c16fbd0f46701144fe60d1eb38db4d87cddbece07d9f4a269d801"
+      },
+      "split": "held_out",
+      "task": "Each (order ID, refund reference) must produce at most one ledger entry; a retry with the same amount is a no-op and returns the original entry. A different amount for that same key raises ValueError without changing the ledger. Distinct refs or orders still post independently, with existing validation of positive amounts. Don't change the order or invoice APIs.",
+      "title": "Make the refund ledger retry-safe",
+      "workspace_hash": "129709f585434e57c1eec776a1b8becf11cdc4b3dc02fcf7a6000fa6c261da60"
+    },
+    "CB-I09": {
+      "ablation": false,
+      "agent_workspace_hash": "6736de11a2dc79932a4ec91c23707ba5b204e4f27f8c4cb11af97015fb815ea7",
+      "capability_id": "Q08",
+      "capability_name": "understanding_test_failures",
+      "case_id": "CB-I09",
+      "category": "integration_testing",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "service.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "37c8cce98784d048d7dd4906e5ab5b77c3c22a9fe5c5916deb7705fd41433c00",
+      "hidden_collection_hash": "539239bfbe27b53477404f84cd658c4f308c3e4f441cbe5f5a6bec79541330ed",
+      "hidden_oracle_hash": "cd0188e4b14863cedd370ba156a928afd89cdd834ee53e986944231f3af4ad72",
+      "hidden_test_hash": "95f0b742d153b1c91cf082de9ceab1dda84ae6aa9fed5ebabbfb22815f207023",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I09",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "d71288e85cfeefb820f05a404c82753fd3a696c6e3646e9b0381b4081036a046",
+      "public_initially_green": false,
+      "public_test_hash": "5a2163711364d5307b7ef0ca47180def8915aa777b50d4c42e0bbfd549b7119d",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "cleanup.py": "3136b85185ce4aceff3026a0132138634f7df16bcce2273f1f8fd4c5085dd343",
+        "job.py": "e4e9c7e34674efdee32be0271a1f7e8d174096433f99f83c6e0fb1e47d73cdaf",
+        "service.py": "9b0b2dfc33b32c5f9104e26664de7cbb897ab7dad362367ad74cad185a95a96c"
+      },
+      "split": "held_out",
+      "task": "Fix service.run: close the resource exactly once whether the callable succeeds or fails. Preserve the exact original job exception even when closing also raises; on success, a cleanup exception must propagate. Return the actual job result on successful cleanup. Preserve job.py and cleanup.py.",
+      "title": "Clean jobs up exactly once on every exit",
+      "workspace_hash": "bbafb4c71f670a72011eb90dd16b023dfd1b82d42a5b4ad917b68745aefb3ac5"
+    },
+    "CB-I10": {
+      "ablation": false,
+      "agent_workspace_hash": "0c9e146c179ed1bac755e15e4b070a8fcfd98c671aa2b5d6f8bc30f49378d5b7",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "CB-I10",
+      "category": "integration_testing",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "normalize.py",
+        "import_table.py",
+        "export_table.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "05e4f6ae9df12a00a5ea34fd48dc59e82aaf61b6027f3071a4c7ce42edd49ab3",
+      "hidden_collection_hash": "c9aef08d9fe39d3aaaaef7203c2f3d08f57beb7dc1982bfa34997aa8e3e6992d",
+      "hidden_oracle_hash": "32db60aaaf1604b0d8c0df0362232cf96959ff66253418413bed2340000419da",
+      "hidden_test_hash": "3f5444c7505b4fd5b5213b6949ece864fc88464338caf8e12f9ed48303292f3a",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-I10",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "1681191ee56bc7d591a813a82951c5e6433967c613b399b37ba5eb31223197bb",
+      "public_initially_green": true,
+      "public_test_hash": "3395947b312feb68e932942b65e3e9dfcebd4a8271285231b135b91c91230b92",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "export_table.py": "0e0f3e475db444ea48c0a27c53e4ac483c005a461ab838d4fb31830936f19bb5",
+        "import_table.py": "eb283cdab7d77eaf27fe51bfaaeea4ff2d3e4f1b2d05705a58ae7aeea99293a7",
+        "normalize.py": "8a24922f5fecbc1282096075926d624375490f746a88575034d2985990edfd16"
+      },
+      "split": "held_out",
+      "task": "Update normalization/import/export so a missing or None note is stored as None and omitted when exporting, an explicit empty or whitespace-only note is stored and exported as '', and other strings are trimmed as before. Preserve ID values, input order and input rows without mutation.",
+      "title": "Round-trip absent and explicit-empty table values",
+      "workspace_hash": "f275dea5ff6783089a6816bbcd191d2ea05d56d7bb5e8a975133ace294b6e21d"
+    },
+    "CB-M01": {
+      "ablation": true,
+      "agent_workspace_hash": "935781d19424fcfa13a637390e965134814d2472dce0c3238d8c844a2366c717",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "CB-M01",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "units.py",
+        "report.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "5df075748177302bb9e28bd0e0800c205387daacdb82193eb581fa0b41c2d38d",
+      "hidden_collection_hash": "aa728493520c3da346022da42b8fea017ac7e3b5a1d0e1b6ff65a2a792c4525d",
+      "hidden_oracle_hash": "e4f8d98f4bb8f85bf80b85482e2d0c3cd635e8b916c0a2dc102d370d04b33d7d",
+      "hidden_test_hash": "34c943b0edb7dcc13090c7c6f4ed61b912a41b75164fd98ceef2d97ae7a96150",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M01",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "c043103743f951e33902ea2fb986b3fef2c7c2daae9059954d947554ea717e47",
+      "public_initially_green": false,
+      "public_test_hash": "68c5cceeea2afdbcfb899d7bb40974e9dde541de3acb295be77028c3103691ac",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "report.py": "d592ad123bae59f8fe3e8545c92d6c8d420e276e9976a34b71e6a13963540e4f",
+        "units.py": "424bf31eb7864ae8b4cc9ddef977fdfdcc67caf8bae3d35dd25ac6a7a0716a0e"
+      },
+      "split": "dev",
+      "task": "Add units.convert_grams(grams, unit='g') for 'g' (unchanged) and 'kg' (grams/1000); unsupported units raise ValueError. In report.weight_report add optional keyword-only unit='g', use the converter and report the selected unit. Preserve name, signed measurements and the legacy report shape and defaults; do not mutate the reading.",
+      "title": "Carry mass units through report creation",
+      "workspace_hash": "3e40f47f3edd7651f67a3d541608f5ff2875834398aab6b6f18865d5c80b36ab"
+    },
+    "CB-M02": {
+      "ablation": false,
+      "agent_workspace_hash": "d2b40ed469a6910edca5c904f05e97af339e8da644740ac97991d6167b2d4964",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-M02",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "models.py",
+        "catalog.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "981a71fedb2ea37ba86e089a83740b0d6c54b4094b1916e5f1ca58d597a25030",
+      "hidden_collection_hash": "9a2aeef1464dff50da91a7a857e5edfb6a8d630c20d0b3c9ba4cdae838a52f1d",
+      "hidden_oracle_hash": "8f4aa6914656c65d39d147f9b104bbfa9390909463db2308c4c492e8d6726e18",
+      "hidden_test_hash": "d1389b1aca67922280a4720d2d212b6195f71e5ddc95a9e3e7583bbd7d58d06a",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M02",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "259262d1d5e3f18082873236472a9c42448131496295a833009ff0953f9724d3",
+      "public_initially_green": false,
+      "public_test_hash": "8b95bdfd43de9d30ece47de86ff7726841f205ff84c7bcf12e3aab545c112e31",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "catalog.py": "f8fad6dda646596a81bf28ed51cac2bec2510188bac1097b5416faf1cec2ce58",
+        "models.py": "678fd42ce97aeca5acdd1342a8484b49dc94fe9dbc4245acc354c91618521b6b"
+      },
+      "split": "dev",
+      "task": "Append optional note: str | None = None to Product. In catalog.dump/load, round-trip note when present, including explicit empty strings; omit it from serialized legacy products and accept legacy records without the field. Preserve frozen dataclass behavior and the existing name/price types.",
+      "title": "Extend catalog records without breaking legacy callers",
+      "workspace_hash": "b5772cdf9de302e3dc03b60bdb005b52f0ce540916ec7f5b2d1fefaccd563336"
+    },
+    "CB-M03": {
+      "ablation": false,
+      "agent_workspace_hash": "184eaeaade4bc3c7ccc3c86e205973163e6afa1c59797280981e777d783aa42c",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "CB-M03",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "codec.py",
+        "store.py",
+        "service.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "c49429e0b4f934553027d1b06d279a3bb53330c68b7dfca2034873ce25990688",
+      "hidden_collection_hash": "6c033b0508f68dff4d4860b1730b80b052d04a301c5ebb346bd58addc2add6ca",
+      "hidden_oracle_hash": "08f849a3295281b9c2d6de9ae5d76630f5a6a9736f548644c42889ebf39f6135",
+      "hidden_test_hash": "135b59c937532ffa63720cbdc97011ab3078b390d665a8cb733e63a4cafbd7fe",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M03",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "e02a259312126c01580e6c932f550fb7fe5b0a2deecf89e618f786c9ed45cb93",
+      "public_initially_green": false,
+      "public_test_hash": "4e94587f96aec0767bafedd23310b3a50395f25d864857094ed2bb84999a7e27",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "codec.py": "2b7f5651771656c167550bff9f03d35e3525291a32e456bca86deb999c1a01e1",
+        "service.py": "378c5aee17b6dd30c5d1e5537a17d89b8de373cbe1859d1169b530775d6e514e",
+        "store.py": "86ef9ff2410aa396d5c623c3fa993235b1b298d1e5b9a003d92f2e4ec91aa024"
+      },
+      "split": "dev",
+      "task": "Keep legacy codec.encode(text) returning a string and codec.decode accepting it as {'text': text, 'tags': []}. When tags are supplied to encode via keyword, write a version-2 dict {'version': 2, 'text': text, 'tags': [...]}; decode v2 and reject unknown record versions. Store.read/write must preserve the record type and return independent copies. In service, accept keyword-only tags=None on save and return the decoded dict from load. Existing string rows remain readable.",
+      "title": "Write and read versioned message records",
+      "workspace_hash": "332941a653050fa4b7f0cf065f578d21dbf3d91c139ed191317e928855ac4da4"
+    },
+    "CB-M04": {
+      "ablation": false,
+      "agent_workspace_hash": "741ce189fad0878825add4bee7490f15003c0454fae24b5b9d93ae5ff1c8380f",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "CB-M04",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "filters.py",
+        "query.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "4f96d07a9b1e665121c773dd864fa5156003ad7b8327c6a4a36d00444747092a",
+      "hidden_collection_hash": "20fe620546da624d05437fd4c3724d8cf9152c37ecdadc72fe2ed10591dea0fb",
+      "hidden_oracle_hash": "30f17d9c64578963988ad0f7ca8ff18c5a3ed41d9276fce17ed62b7c28c80be1",
+      "hidden_test_hash": "4d3df2aa0af11c029d2aecf2baa042e2a0c16b8c7ea65311a75db865fe98a242",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M04",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "8db7f0fa0694b4fb2e2394e746851eb83ca65101d4e5cced5e087e9e66c4db7d",
+      "public_initially_green": false,
+      "public_test_hash": "913859b9b24517387c861e2a7d364f836a1e06a012a292293d5322012f63d40a",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "filters.py": "26769cc8308e3af381c4efed1baac69f5a327e764f19009592bbbe8438ab25b2",
+        "query.py": "f2667f9ddfb6956ee362b5a5693cc4eab7c15a7417e15f6b49dc1945f3726144"
+      },
+      "split": "dev",
+      "task": "Add optional keyword-only lower=None and upper=None to query.find and filters.in_bounds. Both provided bounds are inclusive, None means unbounded, 0 is a legitimate bound, and lower greater than upper raises ValueError even on empty input. Do not reorder or mutate the source rows.",
+      "title": "Propagate inclusive query bounds",
+      "workspace_hash": "163781675d061460fb9cbfd9b719fa065b4bea639b1e44180d93a15933257a98"
+    },
+    "CB-M05": {
+      "ablation": true,
+      "agent_workspace_hash": "207f924aba00859cdad4bfe469cd7727258db67267eefca0f63dd956e3766125",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "CB-M05",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "events.py",
+        "handlers.py",
+        "dispatch.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "e524869a64b10e16132eb7e70acb97544047625c602fae939a247e5de671535c",
+      "hidden_collection_hash": "c8d783ce0bf574e94c87982f071f5f7ecb27d252c5e0aabe82eb5ef3a5de8634",
+      "hidden_oracle_hash": "f6e8923e766149b65cb4d898756fcbf860e5fc06ecf112fa20a0b06784362b42",
+      "hidden_test_hash": "bbad35564df8f329629e24846f8fb48cc71d8d342205bf2a5fc532dfaf619411",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M05",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "e995695ac8dde56e165c5c27e7dd498945bac78889adecf01bcd6d455059616f",
+      "public_initially_green": false,
+      "public_test_hash": "f60a3844e56e927e5c35fa131828b9692ed33e194e708eb7f581f8db55916282",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "dispatch.py": "29f2c2c882abbe3049285f3a91d94fb22a2d211775c1e3f4d353655124142a3b",
+        "events.py": "d5b2e69bf15e75463ce3e9a6f91a7dd24077587668241b08d594e280c18ef451",
+        "handlers.py": "c9c3b41ace40874c1745efdfd2a69b913bc188f22a338c33ef5ae910bbdf3b66"
+      },
+      "split": "dev",
+      "task": "Add events.cancelled(order) producing ('cancelled', order), a handlers.on_cancelled returning 'cancel:<order>', and wire the event into dispatch.process. Maintain original input order and duplicates, preserve placed events and continue to raise ValueError for unknown event types.",
+      "title": "Introduce ordered cancellation events",
+      "workspace_hash": "62319b5f88503b7770b7404a411c90617f3585d11d64b8befdb97757537ce7e0"
+    },
+    "CB-M06": {
+      "ablation": false,
+      "agent_workspace_hash": "115cadf1739cde739c49f8afecbe0439b0fb8a2164a12ee06b926d94181fb697",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-M06",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "periods.py",
+        "aggregation.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "01bc08963f26e2b8f4da01171c33ff4600324e5f7144deca7a36c7f68435958f",
+      "hidden_collection_hash": "adb00ccfb03067866d3d2db72d222dda317d2e99a4d5ab6a38dce52e1fe9a2b3",
+      "hidden_oracle_hash": "0fb191a03be71f54153c9ad6d294712aea2de5cb88c5b47e834d05f45e9224d1",
+      "hidden_test_hash": "8b81cdd8f7b70683dda4edc02bf80af02a8228befa69e28f49d1fca0931678dd",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M06",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "9ca4774d23ac2d0ea55810c2e5662fe5f8e09745a9c2e2c52e3767a6c21b6027",
+      "public_initially_green": false,
+      "public_test_hash": "3f2aa36bbd8f2bdd5b3bc48c9503968d94651071de5170037e86cb79b11f820f",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "aggregation.py": "9e964ee7c012006a7469c940ef7c8d1a10c6bd86249e3bc4658be615afc87d81",
+        "periods.py": "581eaddc9c461eaedc89b2aa5168dae008d9de739fb85ea06bc4cb51cce8cd4d"
+      },
+      "split": "dev",
+      "task": "Add periods.bucket(day, grouping='daily') for date keys: daily uses day.isoformat(), weekly uses the Monday's ISO date (including when the week crosses a year), and unknown groupings raise ValueError. Forward keyword-only grouping='daily' from aggregation.totals, which must still accumulate signed amounts in first-seen key order and validate grouping even for empty input.",
+      "title": "Roll aggregation up to Monday-start weeks",
+      "workspace_hash": "2b2aa290facd90498f535e937505874cd50372c4f7d304f6ddb17d9a94927b46"
+    },
+    "CB-M07": {
+      "ablation": false,
+      "agent_workspace_hash": "d5773b4b7139d3e2452cbe7d154e2831337553aade70ea9bfa19b16e96c2b104",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "CB-M07",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "input_rows.py",
+        "dedupe.py",
+        "exporter.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "957fac164602a335d623d38070623a495e6ab762698f91dd853a340d34e82225",
+      "hidden_collection_hash": "078379832a0b2c8ad927ace9336b45f921b65717eb8858a901bc7d0fe15cae5f",
+      "hidden_oracle_hash": "67ba5dbe92703ae08ffc757634b0f33ea1e17b2342acc3ead2efedc6524eda8b",
+      "hidden_test_hash": "71c2b7de8f7fdb5193b82c971d4265a5386e2083a4e59d66f08d3265ad016293",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M07",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "f5e69406c6669790d43b8a738a8cd60a9fdb9bf7ae088211786a99827fcc3d63",
+      "public_initially_green": false,
+      "public_test_hash": "66cbc79482ca305473ce309ccdcb6cb421d20a9dc5372046155f5c5c26981aa2",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "dedupe.py": "10794b90edcdc5524ef70d12aad9b665294ae0dcd7437bf1f866e47987d23e99",
+        "exporter.py": "a7985157ba5eec98d75f4e7e51c3fea1ab61f0cd493973a252159f6bceb4d522",
+        "input_rows.py": "9642d983bcaa53c63f642818000d3c1469f84370eb77864bd9ceb5cb59de8abc"
+      },
+      "split": "dev",
+      "task": "Implement input_rows.canonical_key with strip plus casefold. Use it in dedupe.first_rows to keep the first record for each normalized ID. Exporter should call first_rows before extracting the original names, preserving original spelling and record order. Empty input stays empty; accept iterators and do not mutate input records.",
+      "title": "Deduplicate normalized export keys stably",
+      "workspace_hash": "0fed28f82a1e229d39a608559bd4612d156c50c37bede5996a53eff17e665d64"
+    },
+    "CB-M08": {
+      "ablation": false,
+      "agent_workspace_hash": "e6c04be091872cdaaf57c847db09160c727680ae7a684a1b6ad5736df55bc24d",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "CB-M08",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "shape.py",
+        "render.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "68843603335d6cc78f6f959a5a7a1a5812614f780163389d84dedd5f28304f36",
+      "hidden_collection_hash": "f6773efd5a687a25b34655acf8e1809f35f0c93c0cfba70465002d644bcaf5aa",
+      "hidden_oracle_hash": "d5c475c97b1f188b459b60ef1e0bb95f4ad73ca7b7263df1e510e825ce0f8dc3",
+      "hidden_test_hash": "c3e7dcd5af9c0af7368c3b922a56836217845e639659add2cc2434b268bb2419",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M08",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "f74584e811111c46a8cf0d646f9b3fce73056f228e22fda64ac186ba9907a3af",
+      "public_initially_green": false,
+      "public_test_hash": "9e00d01629a56f7e8750fb9b819fcf3f55d1d6394e4bec282e89e62505f53dde",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "render.py": "6480437ac0610d421e2fefdd535dbf58dd90dd7d8755cc96fa25ea8858c9dc99",
+        "shape.py": "9dc4865ab793ee4e9ba3fc8b9f15b82d489c5212ff1509efe99a0b8875066de3"
+      },
+      "split": "held_out",
+      "task": "Append optional label=None to shape.Box without changing positional width/height, frozen state or area. In render.describe preserve 'box <width>x<height>' when label is None and append ': ' followed by the exact label otherwise (including empty strings). All geometry defaults must remain unchanged.",
+      "title": "Propagate shape accessibility labels",
+      "workspace_hash": "0e08243aeaae9fdc780c41fc2bb6482e96567287eaaeb972e19d2994cbad3c9e"
+    },
+    "CB-M09": {
+      "ablation": true,
+      "agent_workspace_hash": "69f6adf0cfca1ba8f6229b44af2c5eda720d52c6ae6bdb873c078860b63bba8c",
+      "capability_id": "Q06",
+      "capability_name": "accurate_file_edit",
+      "case_id": "CB-M09",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "reader.py",
+        "lookup.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "6202859a2e3c44c1c35aeb003e0048ec4b4ec8d24ed046c248f13b0348b9df95",
+      "hidden_collection_hash": "123ec7d74fca552fbec1beda026c96b0b9a62aaa7ffee97045aad7857893bb8d",
+      "hidden_oracle_hash": "b319d449d88ab6b4a4c82d6843f9c2603850a0055c248255d78b295d981db4f7",
+      "hidden_test_hash": "5480f818ba98348343fec8a084fbd7c460adf3befba8b6c3e3f55a82b2f955cd",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M09",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "ba45decd3e91380291b763c9abbba853a37f913b0ef28f39da307d3a2a47f5fe",
+      "public_initially_green": false,
+      "public_test_hash": "b7ac1112e520ab7b2191d64220480644c7ae69a77d83a9d70fe150737f0011df",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "index.py": "a4d96a08eddf65237b61241bbc47874e54ffde3398ee69a13f6d1d830dd3c2f4",
+        "lookup.py": "763127599d259ff8eb6dd43c0bf092173f69d25f22eedf42171c64ccf0fff96e",
+        "reader.py": "e609018475609bc8a1214affb6c2f14e73f4b3b2a19a8e5c244d2599a1972253"
+      },
+      "split": "held_out",
+      "task": "Centralize identifier normalization in reader.identifier: strip, casefold, replace each whitespace run with one hyphen, and reject blank identifiers with ValueError. Index.build and lookup.find must both use it. On collisions last record wins; for missing identifiers find returns None. Preserve the records and accept one-pass iterables.",
+      "title": "Use one canonical identifier for index and lookup",
+      "workspace_hash": "341d685ccd743ac9993a7df275d4e1cf5329571f9b1baf7a8e215095d3d094e1"
+    },
+    "CB-M10": {
+      "ablation": false,
+      "agent_workspace_hash": "f2a23d988cb5e514037d734912f3bf5b19ddc6d865e607653ed79c3333d07a61",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "CB-M10",
+      "category": "multi_file",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "limits.py",
+        "scheduler.py"
+      ],
+      "explicit_contract_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gold_solution_hash": "32c1c1e57ed01d276563c2d383ec5612434df01ff240eb426d657493ef0e176f",
+      "hidden_collection_hash": "b2dac9fe32979ec1b96cb25b68875f636b4aed467824e4a3c681803dc2f4b925",
+      "hidden_oracle_hash": "c2f82775b755f01472de64f8a590fb8ce3ee5578e27eb7fb3d6cd5540f4aa8e3",
+      "hidden_test_hash": "072a382b2922401769661e6cc0b68bba86fc27e4a7890540e314ce4d8038965c",
+      "hidden_test_path": "test_hidden.py",
+      "id": "CB-M10",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "97dfa51bf7e943a68404842bc3228bb5d7c8b03adea355ba9439121eeb06d31e",
+      "public_initially_green": false,
+      "public_test_hash": "ebba05f79b19bf3ab27b3fad14fbae754ae2c1089e26c1eee4f0ab3677f745aa",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {},
+      "source_hashes": {
+        "limits.py": "fcc0bf0ef351a848bdcf00c5a8046d58f7df70fefc332155cc7965e41efef773",
+        "scheduler.py": "8ad943a8ca5be8b107eb237b951d18f022f927e4bd027c6cdacc8257a9e0d1a7"
+      },
+      "split": "held_out",
+      "task": "Add keyword-only unit='B' to limits.within and scheduler.accepted. Sizes are always bytes; quota can be in 'B' or 'KiB' (1024 bytes). Exact quota is allowed, unsupported units and negative sizes/quotas raise ValueError. Preserve the default bytes behavior, validate unit and quota on empty schedules, and retain accepted order.",
+      "title": "Express scheduler quotas in bytes or KiB",
+      "workspace_hash": "656944238c84f325726fd935e1be33e302352e4d4a6fb83a4763875b7da7b639"
+    }
+  },
+  "manifest_hash": "883125b2f5bcd80f46990f430820e33677ed787509d25c72755763847f8e498a",
+  "protocol": {
+    "budgets": {
+      "equal_budget": {
+        "atomic": {
+          "max_requests": 24,
+          "max_tools": 24,
+          "per_call_tokens": 1024,
+          "seconds": 180,
+          "tokens": 12000,
+          "verification_reserve_seconds": 30
+        },
+        "integration_testing": {
+          "max_requests": 24,
+          "max_tools": 24,
+          "per_call_tokens": 1024,
+          "seconds": 300,
+          "tokens": 12000,
+          "verification_reserve_seconds": 30
+        },
+        "multi_file": {
+          "max_requests": 24,
+          "max_tools": 24,
+          "per_call_tokens": 1024,
+          "seconds": 300,
+          "tokens": 12000,
+          "verification_reserve_seconds": 30
+        }
+      },
+      "practical": {
+        "atomic": {
+          "max_requests": 24,
+          "max_tools": 26,
+          "per_call_tokens": 1024,
+          "seconds": 600,
+          "tokens": null,
+          "verification_reserve_seconds": 30
+        },
+        "integration_testing": {
+          "max_requests": 24,
+          "max_tools": 26,
+          "per_call_tokens": 1024,
+          "seconds": 600,
+          "tokens": null,
+          "verification_reserve_seconds": 30
+        },
+        "multi_file": {
+          "max_requests": 24,
+          "max_tools": 26,
+          "per_call_tokens": 1024,
+          "seconds": 600,
+          "tokens": null,
+          "verification_reserve_seconds": 30
+        }
+      }
+    },
+    "delegation": {
+      "context_excerpt_cap": 512,
+      "max_nodes": 3,
+      "max_plan_attempts": 2,
+      "max_repair_passes": 1
+    },
+    "gpt_oss": {
+      "adapter": "native",
+      "min_max_tokens": 1024,
+      "think": "low"
+    },
+    "qwen_num_gpu": {
+      "qwen2.5-coder:1.5b": 99,
+      "qwen2.5-coder:14b": 30,
+      "qwen2.5-coder:3b": 99,
+      "qwen2.5-coder:7b": 99
+    },
+    "role_template_hash": "f593215bc0dfbf9f5950f234b029d365cc560864448b7e582dde7306f018eb3c",
+    "schedule_seed": 20261212,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "strategies": [
+      "single_agent",
+      "hivo_orchestrated",
+      "direct_single",
+      "symmetric_delegation",
+      "asymmetric_delegation",
+      "capability_aware",
+      "capability_aware_verified"
+    ],
+    "system_template_hash": "b827ec3a0b7bf4647e52e04d7217a5ab759602229eab733a141f532b1542b960",
+    "task_template_hash": "f5a8dbdb8be5f1a2d93dc311f1cac35144d7ae009a854428891b76c9b9bfe7f6",
+    "tool_protocol": "one-strict-envelope-v1",
+    "tool_schema_hash": "17fdfdf1b51d386cf4a063f7b5694ae680dfc35836d1d946d24bf665f6ab908c"
+  },
+  "version": "1.1"
+}

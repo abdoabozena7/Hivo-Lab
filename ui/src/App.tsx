@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { CapabilityMatrixView } from "./components/CapabilityMatrixView";
 import { ComparisonView } from "./components/ComparisonView";
+import { DeploymentRequirementsView } from "./components/DeploymentRequirementsView";
+import { FailureExplorerView } from "./components/FailureExplorerView";
 import { FlowVisualizer } from "./components/FlowVisualizer";
+import { HardwareMonitorView } from "./components/HardwareMonitorView";
+import { OrchestrationComparisonView } from "./components/OrchestrationComparisonView";
 import type {
   CaseResult,
   ExperimentMeta,
@@ -10,7 +15,61 @@ import type {
   TraceEvent,
 } from "./types";
 
-type Tab = "home" | "playground" | "comparison";
+type Tab =
+  | "home"
+  | "playground"
+  | "comparison"
+  | "capability"
+  | "orchestration"
+  | "hardware"
+  | "failures"
+  | "deployment";
+
+const NAV_TABS: { id: Tab; label: string; hint: string }[] = [
+  { id: "home", label: "Home", hint: "Experiments and recent runs" },
+  { id: "playground", label: "Playground & Trace", hint: "Run experiments and inspect the execution trace" },
+  { id: "comparison", label: "Strategy Compare", hint: "Per-run strategy comparison" },
+  { id: "capability", label: "Capability Matrix", hint: "Q01–Q10 capabilities by model and context mode" },
+  { id: "orchestration", label: "Model vs Hivo", hint: "Single agent versus Hivo orchestration" },
+  { id: "hardware", label: "Hardware Monitor", hint: "VRAM, RAM, GPU, CPU and throughput over time" },
+  { id: "failures", label: "Failure Explorer", hint: "Evidence-supported failure causes" },
+  { id: "deployment", label: "Deployment & Hardware", hint: "Measured requirements and offload curves" },
+];
+
+const JUMP_CARDS: { tab: Tab; title: string; text: string; tag: string }[] = [
+  {
+    tab: "capability",
+    title: "Capability Matrix",
+    text: "Ten elementary capabilities by model, with counterfactual context modes and qualification status. Click a cell to open its trace.",
+    tag: "View A",
+  },
+  {
+    tab: "orchestration",
+    title: "Model vs Hivo",
+    text: "Single-agent versus orchestrated success, latency, token and memory cost on identical tasks, with comparability warnings.",
+    tag: "View B",
+  },
+  {
+    tab: "hardware",
+    title: "Hardware Monitor",
+    text: "VRAM, RAM, GPU and CPU time series with phase bands, model throughput per call, residency and energy.",
+    tag: "View D",
+  },
+  {
+    tab: "failures",
+    title: "Failure Explorer",
+    text: "Failures grouped by evidence-supported cause, false success claims, and failed-versus-success side by side.",
+    tag: "View E",
+  },
+  {
+    tab: "deployment",
+    title: "Deployment & Hardware",
+    text: "What each model needs on this machine, MEASURED apart from UNVALIDATED projections and NULL untested rows.",
+    tag: "View F",
+  },
+];
+
+const BUDGET_MODES = ["equal_budget", "practical"];
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("home");
@@ -32,6 +91,7 @@ export default function App() {
   const [caseScope, setCaseScope] = useState<string>("all"); // "all" | "dev" | "held_out" | <case_id>
   const [maxRetries, setMaxRetries] = useState<number>(1);
   const [trials, setTrials] = useState<number>(1);
+  const [budgetMode, setBudgetMode] = useState<string>("equal_budget");
 
   // Live run & inspection state
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
@@ -41,37 +101,44 @@ export default function App() {
   const [loadedRun, setLoadedRun] = useState<RunRecord | null>(null);
   const [selectedCase, setSelectedCase] = useState<CaseResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [traceOrigin, setTraceOrigin] = useState<{ tab: Tab; label: string } | null>(null);
 
   const eventSourceRef = useRef<EventSource | null>(null);
+  const liveCaseKeyRef = useRef<string>("");
 
   const currentExp = useMemo(
     () => experiments.find((e) => e.id === selectedExpId) ?? experiments[0] ?? null,
     [experiments, selectedExpId]
   );
+  const supportsBudgetMode = Boolean(
+    currentExp && (currentExp.id === "coding_benchmark" || currentExp.supports_budget_mode)
+  );
+  const budgetOptions = currentExp?.budget_modes?.length ? currentExp.budget_modes : BUDGET_MODES;
 
   async function refreshMetadata() {
-    try {
-      const [hRes, eRes, rRes] = await Promise.all([
-        fetch("/api/health"),
-        fetch("/api/experiments"),
-        fetch("/api/runs?limit=25"),
-      ]);
-      const hData: HealthResponse = await hRes.json();
-      const eData: { experiments: ExperimentMeta[] } = await eRes.json();
-      const rData: { runs: RunListItem[] } = await rRes.json();
-      setHealth(hData);
-      setExperiments(eData.experiments);
-      setRuns(rData.runs);
+    // Each request is independent: a slow Ollama health probe must not block experiments or recent runs.
+    const report = (err: unknown) => setErrorMsg(`Failed to reach Hivo Lab API: ${String(err)}`);
 
+    const loadHealth = async () => {
+      const hData: HealthResponse = await (await fetch("/api/health")).json();
+      setHealth(hData);
       if (hData.models.length > 0 && !hData.models.some((m) => m.name === model)) {
         setModel(hData.models[0].name);
       }
+    };
+    const loadExperiments = async () => {
+      const eData: { experiments: ExperimentMeta[] } = await (await fetch("/api/experiments")).json();
+      setExperiments(eData.experiments);
       if (eData.experiments.length > 0 && !eData.experiments.some((e) => e.id === selectedExpId)) {
         setSelectedExpId(eData.experiments[0].id);
       }
-    } catch (err) {
-      setErrorMsg(`Failed to reach Hivo Lab API: ${String(err)}`);
-    }
+    };
+    const loadRuns = async () => {
+      const rData: { runs: RunListItem[] } = await (await fetch("/api/runs?limit=25")).json();
+      setRuns(rData.runs);
+    };
+
+    await Promise.all([loadHealth().catch(report), loadExperiments().catch(report), loadRuns().catch(report)]);
   }
 
   useEffect(() => {
@@ -83,24 +150,54 @@ export default function App() {
 
   useEffect(() => {
     if (!currentExp) return;
-    setSelectedStrategies(currentExp.strategies.map((s) => s.id));
+    const allIds = currentExp.strategies.map((s) => s.id);
+    // The coding benchmark's primary comparison is single_agent vs hivo_orchestrated; its ablation arms stay opt-in.
+    const primaryArms = allIds.filter((id) => id === "single_agent" || id === "hivo_orchestrated");
+    setSelectedStrategies(allIds.length > 3 && primaryArms.length === 2 ? primaryArms : allIds);
     if (currentExp.default_tools) {
       setSelectedTools(currentExp.default_tools);
     }
     setCaseScope("all");
   }, [currentExp?.id]);
 
-  async function loadRunById(runId: string, jumpToTab?: Tab) {
-    setErrorMsg(null);
+  async function fetchRunRecord(runId: string): Promise<RunRecord | null> {
     const res = await fetch(`/api/runs/${runId}`);
     if (!res.ok) {
       setErrorMsg(`Could not load run ${runId}`);
-      return;
+      return null;
     }
     const data: RunRecord = await res.json();
+    if (!Array.isArray(data.cases)) {
+      setErrorMsg(`Run ${runId} has no recorded cases yet (it may still be running).`);
+      return null;
+    }
+    return data;
+  }
+
+  async function loadRunById(runId: string, jumpToTab?: Tab) {
+    setErrorMsg(null);
+    const data = await fetchRunRecord(runId);
+    if (!data) return;
     setLoadedRun(data);
-    setSelectedCase(data.cases?.[0] ?? null);
+    setSelectedCase(data.cases[0] ?? null);
+    setTraceOrigin(null);
     if (jumpToTab) setTab(jumpToTab);
+  }
+
+  /** Loads one recorded case and jumps to Playground & Trace (View C). */
+  async function openCaseTrace(runId: string, caseId: string, strategy?: string | null, trial?: number | null) {
+    setErrorMsg(null);
+    const data = await fetchRunRecord(runId);
+    if (!data) return;
+    const sameCase = data.cases.filter((c) => c.case_id === caseId);
+    const sameStrategy = strategy ? sameCase.filter((c) => c.strategy === strategy) : sameCase;
+    const pool = sameStrategy.length > 0 ? sameStrategy : sameCase;
+    const target = (trial != null ? pool.find((c) => c.trial === trial) : undefined) ?? pool[0] ?? data.cases[0] ?? null;
+    setSelectedExpId(data.experiment);
+    setLoadedRun(data);
+    setSelectedCase(target);
+    setTraceOrigin(NAV_TABS.some((t) => t.id === tab) && tab !== "playground" ? { tab, label: NAV_TABS.find((t) => t.id === tab)?.label ?? tab } : null);
+    setTab("playground");
   }
 
   function toggleItem(list: string[], value: string, setter: (v: string[]) => void) {
@@ -141,6 +238,7 @@ export default function App() {
       max_retries: maxRetries,
       trials: mode === "single" ? 1 : trials,
       temperature: 0.0,
+      ...(supportsBudgetMode ? { budget_mode: budgetMode } : {}),
     };
 
     const res = await fetch("/api/runs", {
@@ -159,6 +257,8 @@ export default function App() {
     setLoadedRun(null);
     setSelectedCase(null);
     setLiveEvents([]);
+    liveCaseKeyRef.current = "";
+    setTraceOrigin(null);
     setLiveBanner(`Running ${currentExp.id} (${strategiesToRun.join(", ")})...`);
     setTab("playground");
 
@@ -170,10 +270,12 @@ export default function App() {
         setLiveBanner(
           `${msg.strategy} · ${msg.case_id} · step #${msg.event.step} (${msg.event.kind})`
         );
-        setLiveEvents((prev) => {
-          const isNewCase = msg.event.kind === "input";
-          return isNewCase ? [msg.event] : [...prev, msg.event];
-        });
+        // A new case/trial/strategy starts a fresh event list; an `input` event does too when no context ids are sent.
+        const caseKey = [msg.strategy, msg.case_id, msg.trial ?? msg.event.trial_id].join("|");
+        const hasContext = msg.case_id !== undefined || msg.strategy !== undefined;
+        const isNewCase = hasContext ? caseKey !== liveCaseKeyRef.current : msg.event.kind === "input";
+        liveCaseKeyRef.current = caseKey;
+        setLiveEvents((prev) => (isNewCase ? [msg.event] : [...prev, msg.event]));
       } else if (msg.type === "cancel_requested") {
         setLiveBanner("Cancellation requested — stopping after active step...");
       } else if (msg.type === "run_complete") {
@@ -213,32 +315,28 @@ export default function App() {
         </div>
 
         <nav className="nav-tabs" aria-label="Primary">
-          <button
-            type="button"
-            className={`tab-btn ${tab === "home" ? "active" : ""}`}
-            onClick={() => setTab("home")}
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            className={`tab-btn ${tab === "playground" ? "active" : ""}`}
-            onClick={() => setTab("playground")}
-          >
-            Playground & Flow
-          </button>
-          <button
-            type="button"
-            className={`tab-btn ${tab === "comparison" ? "active" : ""}`}
-            onClick={() => setTab("comparison")}
-          >
-            Comparison View
-          </button>
+          {NAV_TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`tab-btn ${tab === t.id ? "active" : ""}`}
+              aria-current={tab === t.id ? "page" : undefined}
+              title={t.hint}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
         </nav>
 
         <div className="status-pills">
-          <span className={`pill ${health?.ollama_reachable ? "ok" : "err"}`}>
-            Ollama: {health?.ollama_reachable ? `${health.models.length} models` : "offline"}
+          <span className={`pill ${health === null ? "" : health.ollama_reachable ? "ok" : "err"}`}>
+            Ollama:{" "}
+            {health === null
+              ? "checking…"
+              : health.ollama_reachable
+                ? `${health.models.length} models`
+                : "offline"}
           </span>
           {health?.resources?.vram_total_mib && (
             <span className="pill">
@@ -282,7 +380,7 @@ export default function App() {
                         <div key={s.strategy} className="mini-metric">
                           <div className="mini-metric-label">{s.strategy}</div>
                           <div className="mini-metric-val">
-                            {s.task_success_rate === null
+                            {s.task_success_rate == null
                               ? "—"
                               : `${Math.round(s.task_success_rate * 100)}%`}
                           </div>
@@ -325,6 +423,22 @@ export default function App() {
               );
             })}
           </div>
+
+          <section aria-label="Research views">
+            <h3 className="section-heading">Research views</h3>
+            <div className="jump-grid">
+              {JUMP_CARDS.map((card) => (
+                <button key={card.tab} type="button" className="jump-card" onClick={() => setTab(card.tab)}>
+                  <span className="jump-card-top">
+                    <strong>{card.title}</strong>
+                    <span className="tag">{card.tag}</span>
+                  </span>
+                  <span className="jump-card-text">{card.text}</span>
+                  <span className="jump-card-go">Open →</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
           <div className="card">
             <h3 style={{ margin: "0 0 10px", fontSize: 14 }}>Recent Persisted Runs</h3>
@@ -443,6 +557,29 @@ export default function App() {
                     </option>
                   ))}
                 </select>
+              </div>
+            )}
+
+            {supportsBudgetMode && (
+              <div className="field">
+                <label htmlFor="budget-select">Budget Mode</label>
+                <select
+                  id="budget-select"
+                  value={budgetMode}
+                  onChange={(e) => setBudgetMode(e.target.value)}
+                  disabled={isRunning}
+                >
+                  {budgetOptions.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+                <small className="field-hint">
+                  {budgetMode === "equal_budget"
+                    ? "Equal-Budget: 12,000 model tokens and 180 s (atomic) / 300 s per task, shared by every role. The primary comparison."
+                    : "Practical: 600 s safety ceiling and 24 model requests; reports spent tokens and latency. Not equal-token evidence."}
+                </small>
               </div>
             )}
 
@@ -588,9 +725,27 @@ export default function App() {
                     className="btn btn-sm"
                     onClick={() => setTab("comparison")}
                   >
-                    Open Comparison View →
+                    Open Strategy Compare →
                   </button>
                 )}
+              </div>
+            )}
+
+            {traceOrigin && (
+              <div className="trace-origin" role="status">
+                <span>
+                  Opened from <strong>{traceOrigin.label}</strong>
+                  {selectedCase ? (
+                    <>
+                      {" "}
+                      · run <span className="mono">{loadedRun?.run_id}</span> · case{" "}
+                      <span className="mono">{selectedCase.case_id}</span> ({selectedCase.strategy})
+                    </>
+                  ) : null}
+                </span>
+                <button type="button" className="btn btn-sm" onClick={() => setTab(traceOrigin.tab)}>
+                  ← Back to {traceOrigin.label}
+                </button>
               </div>
             )}
 
@@ -611,9 +766,14 @@ export default function App() {
                           ? "selected"
                           : ""
                       }`}
+                      title={c.task_success === null ? "Non-evaluable cell (null)" : undefined}
                       onClick={() => setSelectedCase(c)}
                     >
-                      <span className={`dot ${c.task_success ? "pass" : "fail"}`} />
+                      <span
+                        className={`dot ${
+                          c.task_success === true ? "pass" : c.task_success === false ? "fail" : "null"
+                        }`}
+                      />
                       {c.strategy}:{c.case_id}
                     </button>
                   ))}
@@ -621,7 +781,12 @@ export default function App() {
               </div>
             )}
 
-            <FlowVisualizer activeCase={selectedCase} liveEvents={liveEvents} isRunning={isRunning} />
+            <FlowVisualizer
+              activeCase={selectedCase}
+              liveEvents={liveEvents}
+              isRunning={isRunning}
+              onOpenHardware={() => setTab("hardware")}
+            />
           </section>
         </div>
       )}
@@ -631,10 +796,31 @@ export default function App() {
           run={loadedRun}
           onSelectCase={(c) => {
             setSelectedCase(c);
+            setTraceOrigin({ tab: "comparison", label: "Strategy Compare" });
             setTab("playground");
           }}
         />
       )}
+
+      {tab === "capability" && <CapabilityMatrixView onOpenCaseTrace={openCaseTrace} />}
+
+      {tab === "orchestration" && (
+        <OrchestrationComparisonView onOpenRun={(runId) => loadRunById(runId, "comparison")} />
+      )}
+
+      {tab === "hardware" && (
+        <HardwareMonitorView
+          runs={runs}
+          loadedRun={loadedRun}
+          selectedCase={selectedCase}
+          liveEvents={liveEvents}
+          isRunning={isRunning}
+        />
+      )}
+
+      {tab === "failures" && <FailureExplorerView onOpenCaseTrace={openCaseTrace} />}
+
+      {tab === "deployment" && <DeploymentRequirementsView />}
     </div>
   );
 }

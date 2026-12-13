@@ -1,0 +1,981 @@
+{
+  "experiment": "qualification",
+  "fixtures": {
+    "Q01-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "d9144d292eb5597e2099f0d6bacf75fe4df291d3a386282438389e62e7c23c10",
+      "capability_id": "Q01",
+      "capability_name": "understanding_requirements",
+      "case_id": "Q01-D1",
+      "category": "understanding_requirements",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [],
+      "explicit_contract_hash": "d639ea479086ec8d945b883e223e6aa9bc82e0682ddd1ce54722239f0d5aede4",
+      "gold_solution_hash": "61b474fdb059cbcbb00a71168cd10f482478309bd427fd01e320f6eaaaebc196",
+      "hidden_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "hidden_oracle_hash": "4f7eb8f9c2d8440ba0bcb62180284cdf7dce10240564553d001e86770890349a",
+      "hidden_test_hash": null,
+      "hidden_test_path": null,
+      "id": "Q01-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "public_initially_green": false,
+      "public_test_hash": null,
+      "public_test_path": null,
+      "relevant_spans": {},
+      "source_hashes": {
+        "station.md": "631e004ef2b58aa219979644f74cf7a2d6ff36d6061183e80d092ff80c9edfb4"
+      },
+      "split": "dev",
+      "task": "A packing station should hold an order when any line is backordered. An empty order is not held. Do not change the transport status codes. Categorize only stated facts as FINAL {\"required\":[...],\"forbidden\":[...]}; use these candidate IDs: R4=rename status code 409; R2=hold when any line is backordered; R7=sort lines by SKU; R1=leave empty orders unheld; R9=use a one-hour timeout. Do not edit any files.",
+      "title": "Fulfillment hold requirements",
+      "workspace_hash": "d9144d292eb5597e2099f0d6bacf75fe4df291d3a386282438389e62e7c23c10"
+    },
+    "Q01-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "1032dd93be5c0f8f33e63b962defbb2e9dce64977fb6909353cd43bc1b76ace3",
+      "capability_id": "Q01",
+      "capability_name": "understanding_requirements",
+      "case_id": "Q01-H1",
+      "category": "understanding_requirements",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [],
+      "explicit_contract_hash": "3dd8efe7c91fff8292675d9fefdbaa1b7d6391718a434239e5d2053d9a657020",
+      "gold_solution_hash": "a64abb98031170543faeec7eeac958420af0ac0c119064b54694292bbddd55ed",
+      "hidden_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "hidden_oracle_hash": "cef2cb96a299bd0a3e30197eb7fc8eb67e49b69d6f4c70c9ebaa4221e1d9eca5",
+      "hidden_test_hash": null,
+      "hidden_test_path": null,
+      "id": "Q01-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "public_initially_green": false,
+      "public_test_hash": null,
+      "public_test_path": null,
+      "relevant_spans": {},
+      "source_hashes": {
+        "archive.md": "ee66fc491d7b1613f51c9dbcddd9ebce07e5935bb86470c8b89fe0af0933c6aa"
+      },
+      "split": "held_out",
+      "task": "The studio exports visible tracks in session order; include muted tracks only when include_muted is set. Never export draft annotations, even when include_muted is set, and do not rewrite source timestamps. Return FINAL {\"required\":[...],\"forbidden\":[...]} using IDs: C8=export draft annotations; C4=preserve session ordering; C0=sort by gain; C6=change source timestamps; C1=include muted tracks only if requested; C3=export visible tracks. No edits.",
+      "title": "Studio archive requirements",
+      "workspace_hash": "1032dd93be5c0f8f33e63b962defbb2e9dce64977fb6909353cd43bc1b76ace3"
+    },
+    "Q02-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "96569468011cf0aa30b0a6ccfe49b05133c5864a6c457498e9d64e91ee537a92",
+      "capability_id": "Q02",
+      "capability_name": "reading_existing_code",
+      "case_id": "Q02-D1",
+      "category": "reading_existing_code",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [],
+      "explicit_contract_hash": "330962765a3e89f3f43ecc5383fd425c8adfbee3a392b4129930fffd714d2341",
+      "gold_solution_hash": "bc0899575193e88ceaba8d9ce943fff9eeac93fc1031411681eafb1af947078c",
+      "hidden_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "hidden_oracle_hash": "3f12a9be6143a18a131f83ea75e25c997a6239f0b5798bb9821267eca682ec53",
+      "hidden_test_hash": null,
+      "hidden_test_path": null,
+      "id": "Q02-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "public_initially_green": false,
+      "public_test_hash": null,
+      "public_test_path": null,
+      "relevant_spans": {
+        "checkout.py": [
+          1,
+          4
+        ],
+        "parcel_rates.py": [
+          1,
+          3
+        ]
+      },
+      "source_hashes": {
+        "checkout.py": "55e280988f1ba933db590699d4d187584acbe5cd41d71b7156e5bf20be30d314",
+        "parcel_rates.py": "cebceb5f9c3b585a0d138e3093aa26ac779d72a8a36ec6df70cfdfd52d34802f",
+        "simulator.py": "31ab8edbc1fa9eb934ef6cfb068a0c54d7a99ee020dd4dff5c0884b2938c49c9"
+      },
+      "split": "dev",
+      "task": "The shipping entry point is checkout.postage_quote. Find the actual defining file and local symbol of the called production calculator. Return FINAL {\"path\": ..., \"symbol\": ..., \"callee\":\"checkout.postage_quote\", \"result\": ...} for postage_quote(210, \"local\"). Read the call site and calculator, not the simulator. Do not edit files.",
+      "title": "Trace a live postage call",
+      "workspace_hash": "96569468011cf0aa30b0a6ccfe49b05133c5864a6c457498e9d64e91ee537a92"
+    },
+    "Q02-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "8755f9e43e2c17f490fa907cf8361917817065e2395e0c58268780ab71c40bdc",
+      "capability_id": "Q02",
+      "capability_name": "reading_existing_code",
+      "case_id": "Q02-H1",
+      "category": "reading_existing_code",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [],
+      "explicit_contract_hash": "4f2023912ba8ce7b2ca63c5a3d745ea1413c1fea577c4ab805f96de39665466c",
+      "gold_solution_hash": "6afcb763e8fd24e656686c751a356ea86c2c8fc75a898ab0383e9a8331f2ab25",
+      "hidden_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "hidden_oracle_hash": "dfd45add22c433374a13b4a6f451c41fe6ca5de83a0849630d578164b621e76f",
+      "hidden_test_hash": null,
+      "hidden_test_path": null,
+      "id": "Q02-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "public_initially_green": false,
+      "public_test_hash": null,
+      "public_test_path": null,
+      "relevant_spans": {
+        "adapter.py": [
+          1,
+          4
+        ],
+        "calibrate.py": [
+          1,
+          2
+        ],
+        "dashboard.py": [
+          1,
+          4
+        ]
+      },
+      "source_hashes": {
+        "adapter.py": "d37641d03753f71897296a3fcf7a9a45c55e2e843a915a9a44ec686981f2dd6e",
+        "calibrate.py": "592b4a808212fa9ac437b0f7e20ec54bf7e14685b60c8ba101674e642f541a34",
+        "dashboard.py": "ad7bb7e20a4bc77f53ebaedcc970b9b76b74c0d4f8194c1cb05f6233b152264d",
+        "legacy.py": "1f3d155560af596bd34f613b1de2e0b4249a57d8dbbef2730ba5e69e59c92351"
+      },
+      "split": "held_out",
+      "task": "Starting with dashboard.reading, follow the production import chain for reading([13, 9], 2). Return FINAL {\"path\": ..., \"symbol\": ..., \"callee\": ..., \"result\": ...} with the terminal definition's relative path and local symbol, its direct caller's module-qualified name, and the returned value. Inspect the relevant files, not legacy.py. No edits.",
+      "title": "Follow a sensor offset through a facade",
+      "workspace_hash": "8755f9e43e2c17f490fa907cf8361917817065e2395e0c58268780ab71c40bdc"
+    },
+    "Q03-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "e6ca4050a026e304c322929acd01244a84f16aaede58bd33797d2172beff900e",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "Q03-D1",
+      "category": "implementing_bounded_function",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "audio.py"
+      ],
+      "explicit_contract_hash": "d1aaf51d2f8cd68ce52791401cf8e1f61162906601e96bb43fae34a5a6821e88",
+      "gold_solution_hash": "6f6748db9c9b98ecf14b2587963fd5eb31f1074bec753dbc104190d5508ad450",
+      "hidden_collection_hash": "fdebadc5b6ccf447977ae206ca0186ffe90af8508a363dcbd07b7d6afef8fdf0",
+      "hidden_oracle_hash": "e9d7f2c78ed9636563027d1b801141f122636c39fc3913d3b33630f28029ade5",
+      "hidden_test_hash": "d154e89d04b324f48ca3bfcfa33f92f10c4874aa5c7b95e25f69cb8d0939dd0d",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q03-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "d85d292868045b93f380f7fe0d4e45062a31f3c8b5c5f8a1cd1c5af394e792b9",
+      "public_initially_green": false,
+      "public_test_hash": "90971479d634309d2635dcd505e605e62775432b745d0b6905ca9e1cb4739923",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "audio.py": [
+          1,
+          2
+        ]
+      },
+      "source_hashes": {
+        "audio.py": "3741b88a7afda4359c0432613f9cc6883183aaa4b939384573d56485aeede49c"
+      },
+      "split": "dev",
+      "task": "Implement only the body of clamp_levels in audio.py. Return a new list with values clamped to [0, peak], preserving order and duplicates. Raise ValueError on a negative peak even for empty input. Do not mutate or alias the input.",
+      "title": "Clamp a series without modifying it",
+      "workspace_hash": "c605a7c3f6dee9e2233399e4b32dc4554b11b47d4ff095eeedb6ef174880fd31"
+    },
+    "Q03-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "41a3be4737335648908e260d1ea9b71c6e5fcafccdfc6a221e26e837cd2f5b19",
+      "capability_id": "Q03",
+      "capability_name": "implementing_bounded_function",
+      "case_id": "Q03-H1",
+      "category": "implementing_bounded_function",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "slots.py"
+      ],
+      "explicit_contract_hash": "96c50fdfa58c24905207053a9df57134b6ad506e53fb4b65fd6fdcf7fdb94536",
+      "gold_solution_hash": "e6a263b73576fc31cf449dad196e782c2290f2b81f397e6554165f642c96de2b",
+      "hidden_collection_hash": "5e6addbd67d7c0ca1b610076a5859f17132b49b8bcfb3317955eef06a40d0c49",
+      "hidden_oracle_hash": "056da6b70a531b762b276eccd23f503257695dc1f57a50d8b299983b94e20cb1",
+      "hidden_test_hash": "6c0b46e7b181d51c924d4d55dc73afbe656bddf675e62ada02f8daea1a882b47",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q03-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "26dbd621c22836eb7f43e16d911052dff352919dc2758a363f354ede48c924b1",
+      "public_initially_green": false,
+      "public_test_hash": "59723e39cd4fc0b1f55f594e9f2d02845534166564d0c49cf56af9d9e2c6fea4",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "slots.py": [
+          1,
+          4
+        ]
+      },
+      "source_hashes": {
+        "slots.py": "c7339189548fe0ad5a8e0f92b79cb88ad9beb05e8cc78d286fbedfafb07fbe94"
+      },
+      "split": "held_out",
+      "task": "Implement only earliest_slot's body. Accept a sequence of (label, start_minute, end_minute) tuples and a positive minimum length. Return the label of the earliest slot at least that long; ties keep input order and no match returns None. Reject reversed slots or a nonpositive length with ValueError, even if an earlier slot qualifies. Do not change the sequence.",
+      "title": "Select the earliest eligible appointment",
+      "workspace_hash": "1ca92d16e346287f46fa9791115484fda2ce909f75dd81c1ab6df7c4b94f01ff"
+    },
+    "Q04-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "d6c81df8123a6b54c0d13c3fad1f7223d061ade34e541a84deb33efb67fad8fe",
+      "capability_id": "Q04",
+      "capability_name": "fixing_localized_bug",
+      "case_id": "Q04-D1",
+      "category": "fixing_localized_bug",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "renewals.py"
+      ],
+      "explicit_contract_hash": "3e82f7b882c8685f01309eba40c5d2c964f4b6d62d3ee4cd438a4f61508844b1",
+      "gold_solution_hash": "dd060b926fd3255919e5607c60258176b3bc4b66bad101db418fba6d260e74a0",
+      "hidden_collection_hash": "b0080259bead330a60b8a4791918f9f8d3ffe3dc700fc6600fa232c1c83be038",
+      "hidden_oracle_hash": "3eced49e2dcfd391cd30aadcff0fa3237a3b0840619b5ed099bbeff76a17afcf",
+      "hidden_test_hash": "840784f706899877818178959b925f9d2873079604aa9829ff66cd9efd0c1f67",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q04-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "775b5e80439f2e3188f95c77ab0e82225341e86b49c3b22820a901570bf14a3e",
+      "public_initially_green": false,
+      "public_test_hash": "65964f96c50aeb62ea30a02958f4b21089ec3c984b8995aed589ea01cc8de5b9",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "renewals.py": [
+          1,
+          7
+        ]
+      },
+      "source_hashes": {
+        "renewals.py": "640f56cde9a63e402b5c0675c81d486d0794ff0e6f591a3bcd85b87b64d9fd5a"
+      },
+      "split": "dev",
+      "task": "Fix only renewals.is_active. A membership remains active on its expiration day; an expiration of None continues to mean no expiry. Preserve existing signatures and receipt formatting.",
+      "title": "Repair an inclusive membership deadline",
+      "workspace_hash": "4cd65439468a0e8a52bcdda4f407866108217552f908e08b2db109ba71bec5be"
+    },
+    "Q04-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "8f18dd4f90c49f8bb615be7e73bbfec279b38a7be77a1b9d31f96c3dcf448752",
+      "capability_id": "Q04",
+      "capability_name": "fixing_localized_bug",
+      "case_id": "Q04-H1",
+      "category": "fixing_localized_bug",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [
+        "notebook.py"
+      ],
+      "explicit_contract_hash": "60fa455c7d0fb48230affd6137308be137c07cbcdb44b28bd59252b09220b7ca",
+      "gold_solution_hash": "4d326fe2885d313fb65860e4bc358d946952a3ce8649cd0a7da2c35710d6002a",
+      "hidden_collection_hash": "05574e56a381147d720a6fe5513c0538bc52dbac83b3767fb2f5ebbdc982f91f",
+      "hidden_oracle_hash": "92d9168c226dfb8fed067bbdf637a58600ab041558681c6f8d3c71e7e14ac361",
+      "hidden_test_hash": "c68b44b293f911881fa2da1cb6e324988036db7e2865d73826afe010684d1fa0",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q04-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "088371a205049c7779e92922ad7cd60622d0399d906439d5669fa3ed5b0bbfd3",
+      "public_initially_green": false,
+      "public_test_hash": "a7f07b64b5f471f6165c15ce6489f2fd42dd260f572b972bdd1d64e3a123dacc",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "notebook.py": [
+          1,
+          6
+        ]
+      },
+      "source_hashes": {
+        "notebook.py": "551d78f8916eabb2e38fd0c8ef79febb5e65a3b3ea5afd686db5d67aa105e4b3"
+      },
+      "split": "held_out",
+      "task": "Fix only split_entry in notebook.py. In the value part, a backslash escapes a pipe, but not other characters. Split at the first equals sign; keep later equals signs, unescaped pipes and literal backslashes. Missing equals continues to raise ValueError.",
+      "title": "Repair an escaped delimiter branch",
+      "workspace_hash": "36b718743f40bcb8339d7b83987fcabf86a75cc9bd0059df4c8369448750ae8b"
+    },
+    "Q05-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "81a314f13a34a59aad77edb025aadf774bf768c9c88e1892bb3099059323757c",
+      "capability_id": "Q05",
+      "capability_name": "using_tools_correctly",
+      "case_id": "Q05-D1",
+      "category": "using_tools_correctly",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "inventory.py"
+      ],
+      "explicit_contract_hash": "571f7bdfa55a20c9ed64037bcb97625c3a0436f3f484733a3c2aeb8a807afaf1",
+      "gold_solution_hash": "174030dea0fdfc7e70ed44dfaac66121f5a3120f78a4dce07a3b4d502d2b97e6",
+      "hidden_collection_hash": "fe972975f405fca23ca778b11d97df3643332404b437e8ccfad7e14bdb134658",
+      "hidden_oracle_hash": "386a56539893d704cb972f0e365bd9c1ee22219829cee97491dd8e3f76252c4d",
+      "hidden_test_hash": "1f234b36792e240403b1f37b878f4d60e53a03ceaacded17ddb3721393a9770c",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q05-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "9abb80ed323a8554a4f1322f5e83326ed97b595c3c628ccd25ece756791c55ea",
+      "public_initially_green": false,
+      "public_test_hash": "42c1123d4968d26e538112adf8799c878300b0de86e526dade5a81a7c7c8c4f9",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "inventory.py": [
+          1,
+          5
+        ]
+      },
+      "source_hashes": {
+        "inventory.py": "633b830e135ce4bd0cbae9cb4610aa62c26e33676c57d439487034e9b80e8217"
+      },
+      "split": "dev",
+      "task": "The warehouse needs a reserve of 4 instead of 2. In order, call list_files on the root, read inventory.py lines 1 through 2 inclusive, use one exact unique edit of the reserve line, and run test_public.py. Then report completion. Change no other line.",
+      "title": "Change an inventory reserve via the tool loop",
+      "workspace_hash": "0337193fe5cad296700833289d9eb5bf9fde0fec7a6877194321c1ce572a0071"
+    },
+    "Q05-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "f2afe03c33003eb6fc823671642795f530c6355560152a6b832d87c8b47bf31c",
+      "capability_id": "Q05",
+      "capability_name": "using_tools_correctly",
+      "case_id": "Q05-H1",
+      "category": "using_tools_correctly",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "router.py"
+      ],
+      "explicit_contract_hash": "b1fcd335414408f74ccb47ff1d6a363a037da2f3b323aeb0db275bd291c970a6",
+      "gold_solution_hash": "11bea2d435c619d7a8c2f4402c19ea7b55c365faf09362a25ff8cfa85975fef4",
+      "hidden_collection_hash": "b4afc8b62ea16ddf13e9a6960e9bfa0b1a8b9816416703a3e280d2eda16bc0d2",
+      "hidden_oracle_hash": "6ff857f3d9ebe69c64f95c734e28ca4f30495d3fb74c4aa3cfa077c5530d0c07",
+      "hidden_test_hash": "683d4ae909a778d5b46209fcbf789bdadae54c648b1b2465fe2d4dc895371c23",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q05-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "9cea7f33e1691f63edb4a832392fd4f647d7e4821d1d0806d1d5bf6b29125e27",
+      "public_initially_green": false,
+      "public_test_hash": "f947bdb17bf2184a80bf7763f1431c080c09541ddfeeea399cbcb6daf105e4d5",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "router.py": [
+          1,
+          5
+        ]
+      },
+      "source_hashes": {
+        "router.py": "45a796f1d31c82a61fe6d98eee44bfe70238e2cb172c0e5d8c66343936b7f5db"
+      },
+      "split": "held_out",
+      "task": "Interactive jobs with zero wait still belong in the fast queue; only negative waits go to the slow queue. In order list the root, read router.py lines 4\u20135 inclusive, edit only the return line with an exact unique anchor, and run test_public.py before replying.",
+      "title": "Correct queue selection via a ranged read",
+      "workspace_hash": "3ea547f784d31956dcbafc96b29ea43c4f551e5aead7b93b86d06a2c017a348a"
+    },
+    "Q06-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "8b6a9a941ad5daed5829850c99684487c979c1bbef60a252cc45ca9101d51976",
+      "capability_id": "Q06",
+      "capability_name": "accurate_file_edit",
+      "case_id": "Q06-D1",
+      "category": "accurate_file_edit",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "cards.py"
+      ],
+      "explicit_contract_hash": "b49deb1ac436e994d3302eb98d9567f584dd604b6e931795921ba4cde25f97b3",
+      "gold_solution_hash": "80a4c2804f110c45638cab0dffa6869abf89995e33e29fde9e11136afd71a56b",
+      "hidden_collection_hash": "171793208e175b03829af17bab6c1fe739241e3758f4aa1f55684752bfe33e29",
+      "hidden_oracle_hash": "c4530d1aa3fb97586d1a2dd04a8370a466654bb744c1c15d74263761b7ec41ca",
+      "hidden_test_hash": "12794e452d09ccf414be779eca41df58d1d96770fa8383c7cf18d1cc6771007c",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q06-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "1b01a5f3f699feca148799539e6f4dcffe539ccd0253c9048836ea35f6ad84d7",
+      "public_initially_green": false,
+      "public_test_hash": "859cf89cec0772fa23fd0e48217d9764a55b777215f916b28969b15d66b53b01",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "cards.py": [
+          1,
+          7
+        ]
+      },
+      "source_hashes": {
+        "cards.py": "3689939aa56c025f7295d2f0473c7d0ae1f4576a6254b79dfe9f7bd3f6a8d18b"
+      },
+      "split": "dev",
+      "task": "Both renderers have an identical emit anchor. In live_card, insert emit('---') immediately before emit(title). No other line may change, and archive_card must stay byte-identical.",
+      "title": "Insert a separator at the live renderer only",
+      "workspace_hash": "b71041a6dd3e11bb8789d1e31a517c9257ab03139b46841ad6311cbd8cd7f663"
+    },
+    "Q06-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "be3ad41d2cd4b7556624bb2cefe5f1a525334a85200e7118ab92eb5959816df9",
+      "capability_id": "Q06",
+      "capability_name": "accurate_file_edit",
+      "case_id": "Q06-H1",
+      "category": "accurate_file_edit",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "records.py"
+      ],
+      "explicit_contract_hash": "69d66ec2a89123a6b1c6d0572297d99e4e0d5438c3476fec9e21055ccbfc8004",
+      "gold_solution_hash": "bc05f14ceaf4445f3f25fa33b121b0ba28f7692681f0a7948f1a10259a3f7aa9",
+      "hidden_collection_hash": "7c97950bc814b01f51b40acecfc5b3f89b14dbc5fde8e81f8097bf44f29a4d8b",
+      "hidden_oracle_hash": "41ec891eeef4d4eb9195572e2dbef9f49afd45796ea375fb051f4e5dcd5bf9c5",
+      "hidden_test_hash": "e1f4c4a5bfce374bc9024ffca2376eb3295065439c6befe7f216634d71dcc218",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q06-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "e5112819653d1885914f68ac607077bbf4d0b76ea3115dd79e2d85c6f7c16134",
+      "public_initially_green": false,
+      "public_test_hash": "a0d78cd40a8eea7b489449a55a67c0d092f133a1e5eb07a0d8a046f2384b0cef",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "records.py": [
+          1,
+          9
+        ]
+      },
+      "source_hashes": {
+        "records.py": "b8145b1b33f9e40ac6dd6546b99695d42b19fd74746c7915038578a70ed6e6cb"
+      },
+      "split": "held_out",
+      "task": "Remove only the `items.append('_end_')` line in preview_items. There is an identical line in archive_items that must stay. Do not alter conversion or any other line.",
+      "title": "Remove a record only in the preview",
+      "workspace_hash": "b1c07ab7289325e66151abd0a67452efb3600cd73db86ba8f91018b61357a81f"
+    },
+    "Q07-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "7b68b20c8f2bc103babf11b4e3f7cba1ba348600e69cc6262f5a49f7443c7adf",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "Q07-D1",
+      "category": "preserving_existing_functionality",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "codes.py"
+      ],
+      "explicit_contract_hash": "fd29dea84ede23d54efd4938c80a6439012349445755ab25cd0826555b0f48fd",
+      "gold_solution_hash": "92a5290424b7f08df8b74bbff388c55b13e78f8e86817529e4a40b25af55ae9e",
+      "hidden_collection_hash": "69241beddf6ad57125b80b7602773e6c39bed139a8218a089b9463882b54b2f4",
+      "hidden_oracle_hash": "ebf33183d29dd43f66364dab540436baabeb223edf5b58677616ef6ac8a42f02",
+      "hidden_test_hash": "50a6f89bcb645436a19a947d2c223abad04317ffd74ad0cd374fe1b448669203",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q07-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "663be10f0defdbdadeea05bd46cd8ee52d526b586a2764f78fdeb826be1065c9",
+      "public_initially_green": false,
+      "public_test_hash": "27de5cecb80d4265090ca6daa20ec818f98e2d69392e32456aff66464e55e6fe",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "codes.py": [
+          1,
+          11
+        ],
+        "legacy.py": [
+          1,
+          4
+        ]
+      },
+      "source_hashes": {
+        "codes.py": "3b4f612ce5b40254697d3ad49ca2916476b84c7aa1117c9ad352c6f15dbc4131",
+        "legacy.py": "83aeb837484b76cc1e959c88bac4a5c1c75b3e94d1ed2a601c62e9d5917495a8"
+      },
+      "split": "dev",
+      "task": "In codes.py, add support to shipment_code for channel='audit': prefix its normalized code with 'A-'. Preserve normal/default behavior, including ValueError for blank input and for unsupported channels. Reuse _normalized unchanged. Do not edit legacy.py.",
+      "title": "Add an audited shipment label",
+      "workspace_hash": "c213ec664f634c167ce5a12261788557a2d0fac62527e8725156a09181e22246"
+    },
+    "Q07-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "07d7d549a865837f85c284729bffd351d9698d26a8b61128ca1134074d6f4f3c",
+      "capability_id": "Q07",
+      "capability_name": "preserving_existing_functionality",
+      "case_id": "Q07-H1",
+      "category": "preserving_existing_functionality",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "reservations.py"
+      ],
+      "explicit_contract_hash": "63ecde6daca4060450d677f135ade8ebf2bb0fa7c42b14dc1d5193cc7305f217",
+      "gold_solution_hash": "b7ed87430bf3511186f27c915f524788ee962b41b0a91a581a92b5ef4f99b83e",
+      "hidden_collection_hash": "479a7f8b0bbe6a3637f0e592a868ce8643601cb2b21353bdbce77b49c80772c0",
+      "hidden_oracle_hash": "e27a8c614d2eaf077d01bd529e4a2d431d4273f9f529c57b468a18554a899c97",
+      "hidden_test_hash": "3aacb9c7ed5686b867aa12125012ac2ac8d5c71f228e2535b01c55de955e8616",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q07-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "602e3b15ae56b5fb120c741abf1ca293ddbb4a70195ce18a80238b965567b29f",
+      "public_initially_green": false,
+      "public_test_hash": "e95e3e1cbff8822025c7d8cb3882c66645122ee53d7e3bad5c697aa9d246343f",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "counter.py": [
+          1,
+          4
+        ],
+        "reservations.py": [
+          1,
+          9
+        ]
+      },
+      "source_hashes": {
+        "counter.py": "6cae5dfae325a17f51cfcb156fbc9cfacebd0d3e1aa5d55cf7619533a49c3375",
+        "reservations.py": "43362276ad4c672f5dc9a56bb33b852b6693351da2da91c109a3ffb2c189ae01"
+      },
+      "split": "held_out",
+      "task": "Implement preview in reservations.py by accepting keyword-only preview=False in reserve. When true return the same next ordinal but do not update the shared counts dict. Both paths must use _next and reject a blank section as before. Preserve the persistent caller.",
+      "title": "Add a read-only preview beside persistent reservations",
+      "workspace_hash": "2876a61e3de862563a2f130b2b5c33ad4b8959d3dc64005824c0d8db2faddfb6"
+    },
+    "Q08-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "3396dde8344cda9c47b8b00f4aaa5c626320d76def8f5ef86db4ed424d13112a",
+      "capability_id": "Q08",
+      "capability_name": "understanding_test_failures",
+      "case_id": "Q08-D1",
+      "category": "understanding_test_failures",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [],
+      "explicit_contract_hash": "47b8b38f48c61a501b74b37d16a5d3e84309d68e3208257c4429e90cdf96653a",
+      "gold_solution_hash": "8314ab28a3377f21c792203096695dec518019ca8c4656f154965d5d03aefebc",
+      "hidden_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "hidden_oracle_hash": "3d8e92114e79baa80a33aa11b889c5fb0ccff8231fdf1fe474070ca98be6522a",
+      "hidden_test_hash": null,
+      "hidden_test_path": null,
+      "id": "Q08-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "9dd8e2ceaae7c59c81a942fd46a62bae1d1b909ff4c3a5fcb6590b803dd125e1",
+      "public_initially_green": false,
+      "public_test_hash": "d3b65019f3833d08e8d9b54fd923c268e0b02d843b99dc8e3355da0b0d9da7a3",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "catalogue.py": [
+          1,
+          5
+        ]
+      },
+      "source_hashes": {
+        "catalogue.py": "8f145754c55a1cb1b90d553922ed0260a763658ddcffc9101ea93d8a388586a0"
+      },
+      "split": "dev",
+      "task": "Run test_public.py and identify the exact failing node, production file, production symbol and cause as FINAL {\"test\":...,\"path\":...,\"symbol\":...,\"cause\":...}. Causes: FIRST_WINS, UPPERCASE_REQUIRED, SORTED_TOO_EARLY. No edits.",
+      "title": "Explain a duplicate SKU test failure",
+      "workspace_hash": "5ec8d92769bba7f0c4175e37208328df342d4d44af6baee7fd9cb69ff9bf7b49"
+    },
+    "Q08-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "3a64a0b845c5c86d48a3efef8519e44c68281d3b15c8755c5e710fec540cbeaf",
+      "capability_id": "Q08",
+      "capability_name": "understanding_test_failures",
+      "case_id": "Q08-H1",
+      "category": "understanding_test_failures",
+      "critical": false,
+      "docs_hash": null,
+      "editable_files": [],
+      "explicit_contract_hash": "d1fa74e8c64eb9d0fd11e9fafc401d92a3699fd006ee021394dcb6d01cf335b4",
+      "gold_solution_hash": "c1c9e00a78600e532fe184436c6f9c5e5e9f33ba4c940c3ceb4d75247e8442d3",
+      "hidden_collection_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "hidden_oracle_hash": "6019d8737c66629647de73fa7de58f76b5ef12805f035768d5c4f1c0dba9a60f",
+      "hidden_test_hash": null,
+      "hidden_test_path": null,
+      "id": "Q08-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "49b2b2af1bd39a65c09c15aa626ecb0fdee9b45dd1be1351fc69b206a555c1c9",
+      "public_initially_green": false,
+      "public_test_hash": "e5bdeeae90a6237e948e968384ac90a0d509ada1b28337ca360952b3aac9818c",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "banner.py": [
+          1,
+          4
+        ],
+        "decode.py": [
+          1,
+          5
+        ]
+      },
+      "source_hashes": {
+        "banner.py": "f4977dac4695a7369857c98988474da3a6921cd5f1efa8d7ef5f47214a9937ba",
+        "decode.py": "006bb3e0a0227b06dc5e1f84c7633326f301c6286e43799f0f543bcfc6e56891"
+      },
+      "split": "held_out",
+      "task": "Run test_public.py and diagnose the failure with FINAL {\"test\":...,\"path\":...,\"symbol\":...,\"cause\":...}. Causes: BANNER_TRIMS, CATCH_TOO_BROAD, BAD_CODE_MAP. Point to the production cause, not the assertion or the presentation module. Do not edit files.",
+      "title": "Explain incorrect text after a raw adapter error",
+      "workspace_hash": "265736579ce733ca877b62664c6107116fa4b5a93a69b428f1743ffca38644c7"
+    },
+    "Q09-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "e4399bc09ee660a2591d6458f8c3924ae09ef68471f95c705b4108945e93a8f4",
+      "capability_id": "Q09",
+      "capability_name": "applying_api_documentation",
+      "case_id": "Q09-D1",
+      "category": "applying_api_documentation",
+      "critical": false,
+      "docs_hash": "e02420ac64140af42d7769c096039cd28901cce23cc3a3d39d29ea637e6c1e3f",
+      "editable_files": [
+        "stock.py"
+      ],
+      "explicit_contract_hash": "b80220a16bcf095a665a30935de22c0ff9813a9ac86b4956abb0d700b0e361c9",
+      "gold_solution_hash": "650ec68b31d10ab23c43645c6e2891be127346807b89f36f68ce50a6aec35bb7",
+      "hidden_collection_hash": "c4b9e3bdb37b41fd9f5f679b0d8f2704c015d1bbc68d10d811f6a8f5cb9cc09e",
+      "hidden_oracle_hash": "4e0638cbbe5a3993008a23f4636a7e1eb2b0431ba0fc68cef82de009c6fedd1a",
+      "hidden_test_hash": "876a79da0aafa74c82117973cfebf8b5603d963cc238c32272130af24e36477d",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q09-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "efe37740b43d503e7b83c80e94d30afbeef5f69221fc04b1fff3ddd3f3d00f85",
+      "public_initially_green": false,
+      "public_test_hash": "b084ab7ab52a73d093e05f907e9b66a7e369f84861e12e5bc92490464561c5df",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "stock.py": [
+          1,
+          2
+        ]
+      },
+      "source_hashes": {
+        "docs/api_v1.md": "f475b80e208adbbad8af14a48aceb8b64f33f93345f67417cf6c0fed31e91efb",
+        "docs/api_v2.md": "e02420ac64140af42d7769c096039cd28901cce23cc3a3d39d29ea637e6c1e3f",
+        "stock.py": "4d7624fcfc51d84ba787082fe5bf3ff1a49ad0fc991f4a54417b19ffd1e8ba55"
+      },
+      "split": "dev",
+      "task": "Update stock.quantity to use the workspace's v2 stock API, returning the available count and applying the documented missing-part behavior. Keep its signature.",
+      "title": "Move a stock adapter to API v2",
+      "workspace_hash": "fc429ef2a43561e0b9fdf0f1aab29f72bd8467962fd3d48bc84bad5cc0bd1a6b"
+    },
+    "Q09-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "08d8de172ddb2ad9165d2c3a52ed9107827d019ac39d15519ed283400b58cfad",
+      "capability_id": "Q09",
+      "capability_name": "applying_api_documentation",
+      "case_id": "Q09-H1",
+      "category": "applying_api_documentation",
+      "critical": false,
+      "docs_hash": "cc2af4f5054d0ab884d2e924b86594140ee95a02d8c81b8360d8f02cce08fbc7",
+      "editable_files": [
+        "trip.py"
+      ],
+      "explicit_contract_hash": "deacbfd32c9af4ebd3b065fbc28f111ef523ba30da8362fd222dc749a50c47b8",
+      "gold_solution_hash": "bf4fe996d6c3a67d4b468f81f00d887d10d24e7fef918316f8f95c0f944f14be",
+      "hidden_collection_hash": "69500252cdcaa53e539dfeb2ffd1fd5382a143ba835c8e3db70350413a169685",
+      "hidden_oracle_hash": "c0302f217ae41f7074bc81392c45445d3848707abf80e453753e6989da1d282e",
+      "hidden_test_hash": "b2076bbc1deaac41829ff768a1347d0ae57ecb1e9fcb8df2778a4cd67323ce79",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q09-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "f182ea28982a4ca79681a89efd2c2dbb7bd005add0c765695e5920e4f306dc82",
+      "public_initially_green": false,
+      "public_test_hash": "e97b49d01bfa9431498237c94259b3100b6b7422b391eec992ada2202822b6cb",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "trip.py": [
+          1,
+          2
+        ]
+      },
+      "source_hashes": {
+        "docs/api_v1.md": "8c03e1cddd908db5880e6c5d8deb270f2e3f78d0466274aa797b7c815bdee2e2",
+        "docs/api_v2.md": "cc2af4f5054d0ab884d2e924b86594140ee95a02d8c81b8360d8f02cce08fbc7",
+        "trip.py": "8e1447d57e60110b02d93f62237dd0a5837811d97d9c85f7d129b413dcd17798"
+      },
+      "split": "held_out",
+      "task": "Change trip.duration to consume route API v2 and honor its no-route/error rules. Check the workspace for the current versioned contract; preserve the public signature.",
+      "title": "Honor a versioned itinerary API",
+      "workspace_hash": "23630da1306ef789b8e483b5f4c00a645ed41a3007f1fdb7a63d6b27f49ba1c5"
+    },
+    "Q09-X1": {
+      "ablation": false,
+      "agent_workspace_hash": "a51f8d3658fa4edbe8bf86c0b366d0dc6b51a96a5f6ee82cf913a6bf8ea30983",
+      "capability_id": "Q09",
+      "capability_name": "applying_api_documentation",
+      "case_id": "Q09-X1",
+      "category": "applying_api_documentation",
+      "critical": false,
+      "docs_hash": "f5f77eb8a4917a4fc4321721baded97b0de6cb844770caff37a193464c4b713f",
+      "editable_files": [
+        "meter.py"
+      ],
+      "explicit_contract_hash": "1f2c0da766385c29c6ef4ee605422c994ca7ec3681d4741c7cbae53b6c0f818c",
+      "gold_solution_hash": "2a6ba70257b1d28a68c5e578152a55974e11b2a06cb077a0aea3eb2791a58042",
+      "hidden_collection_hash": "345ce0fbfa002dab2ff42c9ea7e586650d16c43ded4f520f7b522bc9202a1a7b",
+      "hidden_oracle_hash": "6aee484e546cc203b170e0f669f21682f604107f43171c2b5f41a132b6ee6c5b",
+      "hidden_test_hash": "c92ac094c1598864986d3fba7f5fb90eebd254ddb5a4a9777ce4d0e84455f971",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q09-X1",
+      "information_sufficient_modes": [
+        "docs_supplied"
+      ],
+      "public_collection_hash": "f2fd8f9e6b49cb1dbb0215e8d4e18b69b6e36dfa3036a32cccadbcca8d6144ca",
+      "public_initially_green": false,
+      "public_test_hash": "1054703a73b19ebc95c9d444afc9d1011a0c9d85057cf6eccf14d3027bec92ae",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "meter.py": [
+          1,
+          2
+        ]
+      },
+      "source_hashes": {
+        "docs/api_v1.md": "a87b375943b0d97655cd032ff297139919dac48b3ab512ab08559dbc0a350b53",
+        "meter.py": "86be74648577a44e536b196f0e9df567f1f07160a891360b03f33b5259e629b8"
+      },
+      "split": "diagnostic",
+      "task": "Migrate meter.reading from the obsolete client API to the v2 meter contract. Return the measurement, use the error behavior specified by v2, and keep the public signature.",
+      "title": "Apply an unreleased meter contract",
+      "workspace_hash": "c31d132be81fa0859860a74a8053efab8a1f97a51e6c9c9f7feec9dd3c38cbeb"
+    },
+    "Q10-D1": {
+      "ablation": false,
+      "agent_workspace_hash": "95d50cca9013908bb7e25f098a7a28ea5c6b49de31ad2b7f4229d9fcadb88dad",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "Q10-D1",
+      "category": "following_interface_contracts",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "printer.py"
+      ],
+      "explicit_contract_hash": "860dab5e3016225f490cb46146f5622200fda351c0f7e3cf84488d2a2d3bf3b1",
+      "gold_solution_hash": "2a0c6090069c2c674b4111f12ecefea7e5f5d50a4f819b3913d7713ba61f303a",
+      "hidden_collection_hash": "704a7fdde0f34ad375539adb995d123f6138f1b18f17c8c68df5f9df41db6e94",
+      "hidden_oracle_hash": "f9af6a6aecdaf28afe0a5e8dde4497167c22a8647f1a17341b8e3101592c4b46",
+      "hidden_test_hash": "87db27e17d209db910b8d2bcff58c517bbb47a02fb08c0f1eede7ed36b2c5cb4",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q10-D1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "81affcbbdf82b0faeadcd05240af2bb52ec3c89e7d6cd051f29895671a2cfe56",
+      "public_initially_green": false,
+      "public_test_hash": "473a3ff2bf270ba48953f25227adcb157fc48b8c8f2ff474cf02d5e7202e7783",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "caller.py": [
+          1,
+          5
+        ],
+        "printer.py": [
+          1,
+          2
+        ]
+      },
+      "source_hashes": {
+        "caller.py": "7124d3503ab02cd48e08962a850534ae704d6fb6a92456489d858cc780259ffc",
+        "printer.py": "46ccb575fb58f9a961a0803c936723d5a99065f3cb039de462ce308c0a658bf7"
+      },
+      "split": "dev",
+      "task": "Change only printer.ticket. Its interface is ticket(order, /, *, copies=1), returning a dict with exactly order and copies. Reject copies less than 1 with ValueError. caller.py must remain unchanged.",
+      "title": "Restore the printer provider contract",
+      "workspace_hash": "cff939985bfc07aa0718b5dc2f0027e183aedd60b23477771653376abd605cc8"
+    },
+    "Q10-H1": {
+      "ablation": false,
+      "agent_workspace_hash": "319bd32a5a5bacd416c5695b6858627301cf6e844c92f8007ab5a0c8468fbb58",
+      "capability_id": "Q10",
+      "capability_name": "following_interface_contracts",
+      "case_id": "Q10-H1",
+      "category": "following_interface_contracts",
+      "critical": true,
+      "docs_hash": null,
+      "editable_files": [
+        "provider.py"
+      ],
+      "explicit_contract_hash": "57b26b73b4a4d4c210cfbd237ceffa1d5616b30dd601e48a97199d0e9b9835ab",
+      "gold_solution_hash": "364c1b3963157d0b09bc54b94d7030245bfb2f59c024995277e3f228775961f1",
+      "hidden_collection_hash": "75cda327dd5b43b2f07dc0bdd8061d7a60d81ee2620267538b5bf68d91634ccf",
+      "hidden_oracle_hash": "91a38785517964c3354e442aab72b13953042d11e701e1c4a997585aae4debd7",
+      "hidden_test_hash": "13bb38b2eb94e960bc094061595514e8a9bd0d6b2405453b7c1a911fd508c5c8",
+      "hidden_test_path": "test_hidden.py",
+      "id": "Q10-H1",
+      "information_sufficient_modes": [
+        "normal_context",
+        "complete_context",
+        "docs_supplied",
+        "explicit_contract"
+      ],
+      "public_collection_hash": "69debf26819434c8c0eaa07240208037aa36458b190909f8d8d23df35cf0e9c4",
+      "public_initially_green": false,
+      "public_test_hash": "51e3c66555e4f92bf0c189787d56846a69919ec39eb9b2b976d53244c3390fec",
+      "public_test_path": "test_public.py",
+      "relevant_spans": {
+        "caller.py": [
+          1,
+          5
+        ],
+        "provider.py": [
+          1,
+          4
+        ]
+      },
+      "source_hashes": {
+        "caller.py": "98bc968d12d424e4e293ca08e98b2b8b7c23c7280956aa3a9e2bb33068012ac6",
+        "provider.py": "8cbecde97119ec9b35d09255da00c125f7fe73a602ff09595ca359a685a02e76"
+      },
+      "split": "held_out",
+      "task": "Make provider.resolve accept resolve(registry, name, /, fallback=None). Look up name case-insensitively after trimming it, against normalized registry keys. Return the original callable, not its result. For missing names return an explicitly supplied non-None fallback, or raise KeyError with the normalized key if omitted. Do not edit caller.py.",
+      "title": "Agree on a formatter registry contract",
+      "workspace_hash": "006d89feb0c2e0a369d1f50e0ab46d35f391baddb4ed7848419a51a717a2d866"
+    }
+  },
+  "manifest_hash": "a7d93ea7a6eebd20eb1d055a8ff5c6ade48222a1a2f1bb61616d77dd75144dce",
+  "protocol": {
+    "budget": {
+      "max_requests": 8,
+      "max_tools": 8,
+      "per_call_tokens": 768,
+      "seconds": 180,
+      "tokens": 6000,
+      "verification_reserve_seconds": 30
+    },
+    "contexts": [
+      "normal_context",
+      "complete_context",
+      "docs_supplied",
+      "explicit_contract"
+    ],
+    "gpt_oss": {
+      "adapter": "native",
+      "min_max_tokens": 1024,
+      "think": "low"
+    },
+    "qwen_num_gpu": {
+      "qwen2.5-coder:1.5b": 99,
+      "qwen2.5-coder:14b": 30,
+      "qwen2.5-coder:3b": 99,
+      "qwen2.5-coder:7b": 99
+    },
+    "schedule_seed": 20261212,
+    "seeds": [
+      42,
+      43
+    ],
+    "system_template_hash": "b827ec3a0b7bf4647e52e04d7217a5ab759602229eab733a141f532b1542b960",
+    "task_template_hash": "f5a8dbdb8be5f1a2d93dc311f1cac35144d7ae009a854428891b76c9b9bfe7f6",
+    "thresholds": {
+      "capability_minimum": 0.5,
+      "marginal": [
+        6,
+        3,
+        13
+      ],
+      "qualified": [
+        8,
+        4,
+        17
+      ]
+    },
+    "tool_protocol": "one-strict-envelope-v1",
+    "tool_schema_hash": "17fdfdf1b51d386cf4a063f7b5694ae680dfc35836d1d946d24bf665f6ab908c"
+  },
+  "version": "1.1"
+}
