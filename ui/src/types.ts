@@ -321,6 +321,8 @@ export interface CaseResult {
     expected_tool?: string;
     task_tree?: SubtaskNode[];
     diff?: string;
+    /** Experiment 6: recorded organization design, execution, handoffs and restructuring for this cell. */
+    organization_trace?: OrganizationTrace;
     [key: string]: unknown;
   };
   model_metrics?: ModelMetrics;
@@ -514,3 +516,310 @@ export interface RuntimeQualificationResponse {
   airllm: Record<string, unknown>;
   paired_backend_probe: Record<string, unknown>;
 }
+
+export interface ModelPlacementPlan {
+  model: string;
+  installed: boolean;
+  architecture: string | null;
+  quantization: string | null;
+  total_layers: number;
+  gpu_layers: number;
+  cpu_layers: number;
+  ollama_num_gpu: number;
+  use_mmap: boolean;
+  execution_mode: string;
+  vram_total_mib: number;
+  vram_kv_cache_mib: number;
+  vram_weights_mib: number;
+  vram_estimated_peak_mib: number;
+  ram_total_mib: number;
+  cpu_offload_mib: number;
+  ram_working_set_mib: number;
+  disk_streamed_per_token_mib: number;
+  evict_models_before_run: string[];
+  recommended_adapter: string;
+  recommended_reasoning_effort: string | null;
+  estimated_load_seconds: number | null;
+  estimated_eval_tps: number | null;
+  estimated_prompt_tps: number | null;
+  can_execute_locally: boolean;
+  warnings: string[];
+  explanation: string;
+}
+
+export interface ExecutionPlanResponse {
+  experiment: string;
+  sequential_mode: boolean;
+  total_planned_cases: number;
+  case_count: number;
+  strategy_count: number;
+  trials: number;
+  worker_plan: ModelPlacementPlan;
+  orchestrator_plan: ModelPlacementPlan | null;
+  estimated_case_seconds: number | null;
+  estimated_case_display: string;
+  estimated_swap_count: number;
+  estimated_swap_overhead_seconds: number;
+  estimated_total_seconds: number | null;
+  estimated_total_display: string;
+  warnings: string[];
+}
+
+/* ------------------------------------------------------------------ */
+/* View G: Experiment 6 task-adaptive organization design               */
+/* ------------------------------------------------------------------ */
+
+export interface OrganizationTraceNode {
+  id: string;
+  role: string; // "worker" | "investigator" | "implementer" | "reviewer" | "integrator" | "selector" | "tester_public" | "designer"
+  title: string;
+  responsibility?: string;
+  model?: string;
+  model_profile_id?: string;
+  reasoning_effort?: string | null;
+  status: string; // "passed" | "failed" | "skipped" | "blocked"
+  depends_on?: string[];
+  logical_parallel_group?: string | null;
+  candidate_group?: string | null;
+  condition?: string | null;
+  allowed_tools?: string[];
+  read_scope?: string[];
+  write_scope?: string[];
+  expected_artifact_type?: string;
+  artifact_id?: string | null;
+  prompt?: string;
+  output_summary?: string;
+  tokens_in?: number | null;
+  tokens_out?: number | null;
+  reasoning_tokens?: number | null;
+  duration_ms?: number | null;
+  load_duration_ms?: number | null;
+  error?: string | null;
+  /** 1-based physical execution position; `null` for nodes that never ran (skipped / blocked). */
+  physical_order?: number | null;
+  plan_phase?: string | null;
+}
+
+export interface OrganizationTrace {
+  arm: string;
+  designer_model?: string | null;
+  designer_reasoning_effort?: string | null;
+  worker_model?: string | null;
+  initial_organization?: Record<string, unknown> | null;
+  rejected_organizations?: Array<{ stage?: string; attempt?: number; error_codes?: string[]; errors?: string[]; raw?: unknown }>;
+  final_organization?: Record<string, unknown> | null;
+  executed_nodes?: OrganizationTraceNode[];
+  conditional_decisions?: Array<Record<string, unknown>>;
+  handoff_artifacts?: Array<{
+    artifact_id: string;
+    producer: string;
+    consumers: string[];
+    artifact_type: string;
+    valid: boolean;
+    summary?: string;
+    error?: string | null;
+  }>;
+  handoff_failures?: Array<Record<string, unknown>>;
+  candidate_evaluations?: Array<{
+    candidate_id: string;
+    public_passed: boolean | null;
+    ast_valid: boolean;
+    scope_ok: boolean;
+    changed_lines: number;
+    selected: boolean;
+  }>;
+  /**
+   * One entry per redesign ATTEMPT. A proposal that was never admitted has `new_org: null` and
+   * `outcome: "not_admitted"`: the original execution output is retained and nothing was restructured.
+   */
+  restructuring_events?: Array<{
+    trigger: string;
+    evidence?: string;
+    evidence_detail?: unknown;
+    previous_org?: Record<string, unknown> | null;
+    new_org?: Record<string, unknown> | null;
+    preserved_nodes?: string[];
+    budget_remaining_before?: Record<string, unknown>;
+    outcome?: string;
+    verified_after_restructure?: boolean | null;
+  }>;
+  role_cost_breakdown?: Record<
+    string,
+    {
+      calls: number;
+      input_tokens: number | null;
+      output_tokens: number | null;
+      reasoning_tokens?: number | null;
+      latency_ms: number;
+      load_ms?: number | null;
+    }
+  >;
+  model_switches?: Array<{
+    from_model: string;
+    to_model: string;
+    /** `null` = the weight load was not measured (never a measured zero). */
+    load_duration_ms: number | null;
+    duration_ms?: number | null;
+    eviction_duration_ms?: number | null;
+    resident_before?: string[];
+    resident_after_eviction?: string[];
+  }>;
+  logical_parallel_branches?: number;
+  physical_execution_mode?: string;
+  chose_direct?: boolean;
+  selected_candidate_id?: string | null;
+}
+
+/**
+ * Matched-pair summary of one arm against a comparator (`base`). Rates are over MATCHED evaluable pairs only;
+ * case lists carry `case@seed` labels, and `missing_cases` lists the planned pairs that were not evaluable.
+ */
+export interface OrgPairSummary {
+  matched_pairs: number;
+  planned_pairs: number;
+  matched_coverage: number | null;
+  base_pass_rate: number | null;
+  arm_pass_rate: number | null;
+  delta_pp: number | null;
+  rescued_cases: string[];
+  regressed_cases: string[];
+  both_pass: number;
+  both_fail: number;
+  missing_cases: string[];
+  planned_delta_bounds_pp: number[] | null;
+}
+
+/** Held-out subset of a planning run: the only cells a planning-profile qualification label may use. */
+export interface OrgPlanningHeldOut {
+  planned: number;
+  evaluable: number;
+  scorable?: number;
+  scorable_coverage?: number | null;
+  syntax_valid_rate: number | null;
+  executable_valid_rate: number | null;
+  semantic_adequacy_rate: number | null;
+  over_orchestration_rate: number | null;
+}
+
+/** Gate 1 pair (`historical_*_v1` vs corrected `*_v2`); the keys beyond the typed ones are intentionally loose. */
+export type OrgHarnessRecord = {
+  run_id?: string;
+  model?: string;
+  seeds?: number[];
+  historical_strategy?: string;
+  corrected_strategy?: string;
+  historical_exposure?: Record<string, Record<string, number>>;
+  corrected_exposure?: Record<string, Record<string, number>>;
+} & Record<string, unknown>;
+
+export interface OrganizationDesignResponse {
+  planning_runs: Array<{
+    run_id: string;
+    model: string;
+    strategy: string;
+    /** Seeds that were actually executed for this run (the protocol asks for 42 and 43). */
+    seeds?: number[];
+    planned: number;
+    evaluable: number;
+    /** Plans whose over-orchestration could be scored; the qualification floor needs ≥80% coverage. */
+    scorable?: number;
+    scorable_coverage?: number | null;
+    syntax_valid_rate: number | null;
+    executable_valid_rate: number | null;
+    semantic_adequacy_rate: number | null;
+    over_orchestration_rate: number | null;
+    held_out?: OrgPlanningHeldOut;
+    /** Server-side verdict on held-out matched-budget cells; `null` = not assessable (never a failure). */
+    planning_qualified?: boolean | null;
+    avg_duration_ms: number | null;
+    total_tokens: number | null;
+    cases: Array<Record<string, unknown>>;
+  }>;
+  benchmark_comparisons: Array<{
+    run_id: string;
+    model: string;
+    arm: string;
+    /** Designer thinking effort. The preregistered adaptive arm E is `high`; `low` is the exploratory E′. */
+    designer_reasoning_effort?: string | null;
+    /** True for exploratory treatments that must never stand in for a preregistered arm. */
+    exploratory?: boolean;
+    seeds?: number[];
+    budget_mode: string;
+    split: string;
+    planned: number;
+    evaluable: number;
+    passed: number;
+    pass_rate: number | null;
+    matched_pairs_vs_single: number;
+    delta_vs_single_pp: number | null;
+    matched_pairs_vs_fixed: number;
+    delta_vs_fixed_pp: number | null;
+    rescued_vs_single: string[];
+    regressed_vs_single: string[];
+    rescued_vs_fixed: string[];
+    regressed_vs_fixed: string[];
+    both_pass_vs_single: number;
+    both_fail_vs_single: number;
+    missing_cases: number;
+    /** Share of ADMITTED plans that were one-node direct (`null` when nothing was admitted). */
+    direct_choice_rate: number | null;
+    /** Cells where a designer plan was admitted, and how many of those chose `direct`. */
+    admitted?: number;
+    direct_admitted?: number;
+    /** Direct plans over ALL planned cells, so unadmitted cells count against the rate. */
+    direct_choice_rate_over_planned?: number | null;
+    avg_nodes_executed: number | null;
+    /** Admitted restructurings only; redesign proposals the host rejected are in `restructuring_attempts`. */
+    restructuring_count: number;
+    restructuring_attempts?: number;
+    restructuring_admitted?: number;
+    restructuring_rescues: number;
+    avg_latency_ms: number | null;
+    total_tokens: number | null;
+    model_switch_overhead_ms: number | null;
+    category_breakdown: Record<string, Record<string, unknown>>;
+    /** Same-model D (`dynamic_org_high`) as the comparator: present for E and the mixed-model probe. */
+    vs_high?: OrgPairSummary;
+  }>;
+  harness_isolation: OrgHarnessRecord[];
+  task_organizations: Array<{
+    case_id: string;
+    split: string;
+    title: string;
+    category: string;
+    task?: string;
+    arms: Array<{
+      run_id: string;
+      strategy: string;
+      model: string;
+      seed?: number;
+      designer_reasoning_effort?: string | null;
+      exploratory?: boolean;
+      task_success: boolean | null;
+      missing_reason?: string | null;
+      selected_pattern: string | null;
+      rationale?: string | null;
+      chose_direct: boolean;
+      nodes_count: number;
+      rejected_count: number;
+      /** True ONLY when a restructuring proposal was actually admitted. */
+      restructured: boolean;
+      /** True when a redesign was requested, whether or not the host admitted it. */
+      restructure_attempted?: boolean;
+      duration_ms: number | null;
+      total_tokens: number | null;
+      organization_trace: OrganizationTrace;
+    }>;
+  }>;
+}
+
+export type OrgPlanningRun = OrganizationDesignResponse["planning_runs"][number];
+export type OrgBenchmarkComparison = OrganizationDesignResponse["benchmark_comparisons"][number];
+export type OrgTaskOrganization = OrganizationDesignResponse["task_organizations"][number];
+export type OrgTaskArm = OrgTaskOrganization["arms"][number];
+export type OrgHandoffArtifact = NonNullable<OrganizationTrace["handoff_artifacts"]>[number];
+export type OrgCandidateEvaluation = NonNullable<OrganizationTrace["candidate_evaluations"]>[number];
+export type OrgRestructuringEvent = NonNullable<OrganizationTrace["restructuring_events"]>[number];
+export type OrgRejectedOrganization = NonNullable<OrganizationTrace["rejected_organizations"]>[number];
+export type OrgRoleCost = NonNullable<OrganizationTrace["role_cost_breakdown"]>[string];
+export type OrgModelSwitch = NonNullable<OrganizationTrace["model_switches"]>[number];

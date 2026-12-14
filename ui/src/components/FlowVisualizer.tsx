@@ -11,6 +11,7 @@ import {
 } from "../traceUtils";
 import { DiffViewer, LazyDetails } from "./common";
 import { EventExtras } from "./TraceInspector";
+import { OrganizationTraceCard } from "./OrgTraceCard";
 import {
   CaseHeaderCard,
   FailureAnalysisCard,
@@ -25,6 +26,7 @@ interface Props {
   liveEvents: TraceEvent[];
   isRunning: boolean;
   onOpenHardware?: () => void;
+  onOpenOrgDesign?: (caseId: string, strategy: string) => void;
 }
 
 function extractDiff(data: Record<string, unknown>): string | null {
@@ -34,7 +36,7 @@ function extractDiff(data: Record<string, unknown>): string | null {
   return null;
 }
 
-export function FlowVisualizer({ activeCase, liveEvents, isRunning, onOpenHardware }: Props) {
+export function FlowVisualizer({ activeCase, liveEvents, isRunning, onOpenHardware, onOpenOrgDesign }: Props) {
   const events = activeCase ? activeCase.events : liveEvents;
   const taskTree: SubtaskNode[] = activeCase?.extra?.task_tree ?? [];
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
@@ -86,6 +88,13 @@ export function FlowVisualizer({ activeCase, liveEvents, isRunning, onOpenHardwa
     <div className="main-stack">
       {activeCase && (
         <CaseHeaderCard activeCase={activeCase} eventCount={events.length} onOpenHardware={onOpenHardware} />
+      )}
+
+      {activeCase?.extra?.organization_trace && (
+        <OrganizationTraceCard
+          activeCase={activeCase}
+          onOpenOrgDesign={onOpenOrgDesign ? () => onOpenOrgDesign(activeCase.case_id, activeCase.strategy) : undefined}
+        />
       )}
 
       {events.length > 0 && (

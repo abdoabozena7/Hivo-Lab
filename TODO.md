@@ -221,15 +221,121 @@ No task is marked `DONE` until real execution evidence passes its acceptance cri
 
 ---
 
-## Gate 13 (Phase 8) — Progressive Real Model Experiments
-- **Problem**: All conclusions must rest on real local model executions persisted in SQLite and JSON, not mocks or assumptions.
-- **Intended Result**: Executed capability qualification profiles, paired `single_agent` vs `hivo_orchestrated` benchmark runs across qualified models, secondary ablations, and repeated trials persisted in `results/`.
-- **Status**: `IN_PROGRESS`
+## Gate 13 (Phase 8) — Progressive Real Model Experiments & Dynamic Sequential Placement
+- **Problem**: All conclusions must rest on real local model executions persisted in SQLite and JSON, not mocks or assumptions, and users must be able to run any installed Ollama model sequentially without manual memory tuning or RAM crashes.
+- **Intended Result**: Hardware-agnostic sequential placement & run-time planner (`core/runtime.py::plan_model_execution`, `SequentialOllamaCoordinator`, `GET /api/execution-plan`, live UI forecast) plus executed capability qualification profiles, paired `single_agent` vs `hivo_orchestrated` 30-task benchmark runs, secondary 5-way ablations, and repeated trials persisted in `results/`.
+- **Verification Evidence**:
+  - Persisted **34 complete runs** in `results/hivo_lab.db` and **34 matching JSON exports** in `results/runs/*.json` (`1,007+` total case cells).
+  - Phase 3 Capability Floor (`manifest_hash=a7d93ea7...`): `1.5b` **0/20 (0%)** (`e5c374ad13b3`), `3b` **2/20 (10%)** (`c67a3d1fd4e9`), `7b` **7/20 (35%)** (`7ae1f0373825`, 2-trial `cf72508ea05c`), `14b` **8/20 (40%; 54.5% held-out with `explicit_contract`)** (`88d3fc250e1b`, `8558886fca5f`, `6aa34e65b52d`), `gpt-oss:20b` (`think=low`) **13/20 (65%)** (`1d06ee350cb1`, `e5f3a542f689`), `gpt-oss:20b` (`think=high`, `use_mmap=True`) **5/20 (25%)** (`42113d8887d0`, `2177526d8f14`, `8e3d1c567795`), plus `32b` (`3c4db85b0a5f`) and `devstral:24b` (`89f4992d86d1`) recorded honestly as `null`.
+  - Phase 4 Controlled 30-Task Benchmark (`manifest_hash=883125b2...`): `7b` (`658992ec3d98`: `single_agent` **8/30 = 26.7%** vs `hivo_orchestrated` **1/30 = 3.3%**; 5-way ablation `7e202f747060`; practical 2-trial `ffeb9a4953b3`), `14b` (`a5bf8ce76992`: `single_agent` **10/27 = 37.0%** vs `hivo_orchestrated` **5/27 = 18.5%** with 2 rescues `CB-A07`, `CB-A10`; 2-trial `e716066d11b5`), `gpt-oss:20b` auto-planned (`a4150b1cc40d`: `single_agent` **15/25 = 60.0%, 55.6% held-out** vs `hivo_orchestrated` **6/23 = 26.1%** with 4 rescues `CB-A02`, `CB-I02`, `CB-I10`, `CB-M07`), `32b` (`72f7fec313f6`: `null`).
+- **Status**: `DONE` (PASS)
 
 ---
 
 ## Gate 14 (Phase 7 & Deliverables) — Independent Scientific Audit & Final Reports
 - **Problem**: Experimental claims require independent verification of workspaces, patches, hidden-test isolation, budgets, UI accuracy, and clean-workspace reproducibility.
-- **Intended Result**: `INDEPENDENT_AUDIT_REPORT.md`, `MODEL_CAPABILITY_REPORT.md`, finalized `HARDWARE_REQUIREMENTS.md`, `TRANSFER_REPORT.md`, `TODO.md`, and green full regression suite.
-- **Status**: `PENDING`
+- **Intended Result**: `INDEPENDENT_AUDIT_REPORT.md`, `MODEL_CAPABILITY_REPORT.md`, finalized `HARDWARE_REQUIREMENTS.md`, `TRANSFER_REPORT.md`, `EXPERIMENT_PROTOCOL.md`, `TRACE_SCHEMA.md`, `TODO.md`, and green full regression suite.
+- **Verification Evidence**:
+  - Independent Auditor (`agent_f_final_audit`) audited all SQLite runs, verified zero private `test_hidden.py` leaks across 1,528 model calls, verified desktop (`1280×800`) & mobile (`390×844`) Playwright Edge browser journeys across all views, reproduced **7/7** real local model verdicts from clean temporary workspaces (`persist=False`), verified remediations, and recorded **Final Phase 7 Sign-Off** in `INDEPENDENT_AUDIT_REPORT.md`.
+  - Full repository regression suite: **198 passed, 0 failed** (`pytest -v`), and clean frontend production build (`cd ui && npm run build`, 0 errors, 0 warnings).
+- **Status**: `DONE` (PASS)
 
+---
+
+# Phase III Research Extension — Experiment 6: Dynamic Agent Organization Design & Adaptive Orchestration
+
+## Gate 15 (Exp 6 Gate 0) — Existing System & Raw Trace Audit
+- **Problem**: Before adding Experiment 6, preserve all historical runs, manifests, sequential runtime behavior, and verify raw failure traces directly from SQLite.
+- **Verification Evidence**:
+  - Git HEAD SHA: `e9d41cd208bcce75e1574928afaa1a43961e0976` (existing uncommitted Phase II enhancements preserved untouched).
+  - SQLite DB `results/hivo_lab.db` SHA-256: `d97da3b364981863e3bfe573a175e5103d2fb46e224ac4fddeb0f4dea79e2930` (**34 runs**, **821 checkpoints**, **34 matching `results/runs/*.json` exports**).
+  - Frozen manifests preserved untouched: `qualification` (`a7d93ea7a6eebd20eb1d055a8ff5c6ade48222a1a2f1bb61616d77dd75144dce`), `coding_benchmark` (`883125b2f5bcd80f46990f430820e33677ed787509d25c72755763847f8e498a`).
+  - Baseline fast unit/integration check: **78 passed** in 20.59s.
+  - Agent A (`agent_a_investigator`) audited all raw event traces in SQLite (`exp6_agent_a_brief.md`), confirming matched-pair numbers (`7B` 30 pairs: 0 rescues, 7 regressions; `14B` 26 pairs: 2 rescues, 7 regressions; `GPT-OSS 20B` 21 pairs: 4 rescues, 11 regressions) and proving 15/17 `GPT-OSS` orchestrated failures halted at planner admission before running any worker, while `think=high` failures stemmed from context-headroom clipping (`205–1,857` tokens) + greedy reasoning loops.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 16 (Exp 6 Gate 1) — Protocol & Runtime Weakness Investigation
+- **Problem**: Isolate and fix GPT-OSS 20B planner/verifier Harmony `repo_browser.*` hallucinations, verify role-specific `think="high"` vs `think="low"` residency without weight reloads, and test unnumbered vs line-numbered source excerpts on edit accuracy.
+- **Verification Evidence**:
+  - Agent D (`agent_d_protocol_specialist`) executed controlled dev-only probes persisted to `results/exp6_protocol_investigation.json` (with `hivo_lab.db` SHA-256 verified unchanged and `/api/ps` unloaded):
+    - **Investigation A (Harmony Hallucinations)**: Injecting exact fenced public source into `tools=None` planner/verifier prompts (`V5`) eliminated undeclared tool calls (`41/41` = **100%** usable vs `15/41` = **36.6%** baseline), outperforming `submit_final`-only (`5/15`, 3 HTTP 500s) and Ollama `format` (`9/15`).
+    - **Investigation B (Role-Specific Thinking Residency)**: Alternating `gpt-oss:20b` across `think="high"`, `"medium"`, and `"low"` + varying `num_predict` and `tools` across 18 warm calls **never reloaded weights** (`load_duration_ms = 5.7–24.8 ms`, median `7.8 ms`, constant runner PID); only `num_ctx`/`num_gpu` changes reloaded (~17 s). At `T=0`, `think="high"` entered reasoning loops (`1/5` finished even at `3,072` tokens).
+    - **Investigation C (Source Excerpts & Edit Anchors)**: Exact unnumbered fenced blocks fixed the Phase II `CB-I02` `7b` failure (`18/21` vs `17/21`), and deterministic unique-only host anchor normalization resolved `12/12` residual misses.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 17 (Exp 6 Gate 2) — Executable Organization Contract & Deterministic Validator
+- **Problem**: Define a minimal machine-validated organization contract supporting all 8 collaboration patterns (`direct`, `sequential_pipeline`, `independent_branches`, `hypothesis_investigation`, `competing_solutions`, `impl_and_review`, `prototype_and_qualification`, `bounded_adaptive_repair`) and rejecting all 12 invalid plan classes, paired with `ORGANIZATION_DESIGN_PROTOCOL.md`.
+- **Verification Evidence**:
+  - Implemented `experiments/organization_design/schema.py` + `ORGANIZATION_DESIGN_PROTOCOL.md` + `tests/test_org_schema.py` (`.\.venv\Scripts\python.exe -m pytest tests/test_org_schema.py -v` -> **59 passed**).
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 18 (Exp 6 Gate 3) — Planning-Only Qualification Suite
+- **Problem**: Measure whether `gpt-oss:20b` (`low` vs `high` thinking), `qwen2.5-coder:14b`, and `qwen2.5-coder:7b` design syntactically valid, executable, semantically adequate organizations (including choosing `direct` when orchestration is unnecessary!) before running full task execution.
+- **Verification Evidence**:
+  - Executed and persisted across all 16 fixtures (`6 dev` + `10 held_out`, `planning_manifest.json` frozen):
+    - `qwen2.5-coder:7b` (`eadd3872dbad`): `matched` `81.3%` syn / `81.3%` exec / `18.8%` sem; `extended` **`100%` syn / `87.5%` exec (`90%` held-out) / `18.8%` sem / `0%` over-orchestration**.
+    - `qwen2.5-coder:14b` (`a7e918d732be`): `matched` `12.5%` syn/exec; `extended` **`100%` syn / `75.0%` exec (`80%` held-out) / `0%` sem** (`60%` held-out over-orchestration).
+    - `gpt-oss:20b` (`fe714ea29dbf`): `extended_budget_low` **`93.8%` syn (`90%` held-out) / `62.5%` exec (`70%` held-out) / `18.8%` sem**; `matched_budget_high` & `extended_budget_high` **`0/16 (0%)`** due to greedy reasoning loops.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 19 (Exp 6 Gate 4) — Static Dynamic Organization Execution Engine
+- **Problem**: Execute validated organizations across all 8 patterns through one minimal shared mechanism reusing `AgentSession`, `BudgetLedger`, `SequentialOllamaCoordinator`, candidate workspace isolation, and sealed verification.
+- **Verification Evidence**:
+  - Implemented `experiments/organization_design/{cases.py,engine.py,experiment.py}` with frozen `planning_manifest.json` (`16` planning fixtures) and `manifest.json` (`18` brand-new end-to-end tasks `OD-D01..OD-D06`, `OD-H01..OD-H12`) + `GET /api/organization-design` in `server.py`.
+  - Verified by Agent F (`agent_f_adversarial_qa`) in `tests/test_organization_design.py` (**64 deterministic adversarial & behavioral tests passed**, proving genuine execution differences across all 8 patterns, isolated candidate workspaces, handoff failure blocking, and out-of-scope path sanitization).
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 20 (Exp 6 Gate 5) — Bounded Adaptive Organization Restructuring
+- **Problem**: Allow at most one host-validated organization restructuring on observed failure within the original end-to-end budget while preserving completed valid upstream artifacts.
+- **Verification Evidence**:
+  - Implemented bounded 1-pass restructuring in `engine.py` (`RESTRUCTURE_MIN_TOKENS`, `RESTRUCTURE_MIN_SECONDS`, SHA-256 & lineage preservation of valid upstream artifacts without resetting `BudgetLedger`, and rejection of invalid revised specs), verified in `tests/test_organization_design.py`.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 21 (Exp 6 Gate 6) — Organization Design UI & Observability
+- **Problem**: Expose selected/rejected organizations, decision rationales, executable DAGs, logical vs physical concurrency, role-specific thinking/token/time costs, handoff artifacts, adaptive restructuring diffs, and side-by-side Fixed vs Dynamic graphs in React UI (desktop & mobile).
+- **Verification Evidence**:
+  - Implemented `OrganizationDesignView.tsx` (`OrgGraphPanel.tsx`, `OrgInspector.tsx`, `OrgTraceCard.tsx`, `orgModel.ts`) + `"org_design"` tab in `App.tsx` and `FlowVisualizer.tsx` link.
+  - `cd ui && npm run build` passed with 0 errors and 0 warnings; responsive layout verified at `1280px` desktop and `390px` mobile across all 9 tabs.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 22 (Exp 6 Gate 7) — Development Pilot & Harness Isolation Check
+- **Problem**: Execute real local development runs and historical-vs-v2 harness isolation checks to eliminate implementation defects before freezing confirmatory held-out tasks.
+- **Verification Evidence**:
+  - Gate 1 6-task `seed=42` Harness Isolation Panel (`f87a3ea194f8`): `single_agent` unchanged (**4/6 -> 4/6**, `0.00 pp`); `fixed_hivo` (`v2` harness bundle) rose from **1/5 -> 3/5 on matched pairs (`+40.00 pp`, rescues `CB-A07`, `CB-I01`, `CB-I05`, regression `CB-M07`)** and **1/6 -> 4/6 planned yield (`+50.00 pp`, `CB-M01` `null` -> pass)**, cutting final-only rejections **8 -> 0** (`9 -> 1` all roles).
+  - Gate 7 Dev Pilot (`ab26df3448b7`, `OD-D01..OD-D06`, `seed=42`, `0` missing cells): `single_agent_v2` `5/6` (`83.3%`), `fixed_hivo_v2` `3/6` (`50.0%`), `dynamic_org_low` `2/6` (`33.3%`, passing 2-node `impl_and_review` on `OD-D02` and 1-node `direct` on `OD-D05`), `dynamic_org_high` `0/6`, `adaptive_org` `0/6`.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 23 (Exp 6 Gate 8) — Confirmatory Frozen Evaluation
+- **Problem**: Execute frozen sequential comparisons across Arms A (`single_agent_v2`), B (`fixed_hivo_v2`), C (`dynamic_org_low`), D (`dynamic_org_high`), E (`adaptive_org`) + mixed-model `20B planner -> 7B worker` probe on a brand-new unseen held-out suite.
+- **Verification Evidence**:
+  - Executed sequentially at `seed=42` with **0 missing cells** across all confirmatory runs (`45` total runs in `results/hivo_lab.db` == `45` JSON files in `results/runs/*.json`, `284` new Experiment 6 cells):
+    - `631d6c49009a` (`OD-H01..OD-H12`, Equal-Budget): `single_agent_v2` **9/12 (75.0%, 34.31 s, 39,036 tok)**, `fixed_hivo_v2` **9/12 (75.0%, 102.17 s, 84,374 tok, rescued `OD-H04` where `A` violated `regions_ok`)**, `dynamic_org_low` **7/12 (58.3%, 40.94 s, 35,251 tok; proposed 1-node `direct` on `12/12` tasks, `8/12` admitted, `7/8` of admitted passed)**.
+    - `68e98a1ec45c` (`OD-H01..OD-H12`, Equal-Budget): `dynamic_org_high` **0/12 (0%)**, primary `adaptive_org (high)` **0/12 (0%, `−75.00 pp` vs A and B; 13 cap stops + 11 local planning timeouts)**.
+    - `23cd4cf47fa7` (`OD-H01..OD-H12`, exploratory low-effort isolation `E′`): `adaptive_org (low)` **5/12 (41.7%, `9/12` admitted)**, 1 redesign requested on `OD-H09` (`not_admitted`, `0` executed revisions).
+    - `ff9593565051` (Mixed `20B(high)->7B`): **0/6 (0% vs 0% D, 160.77 s; 6 `7b` evictions, 0 `7b` worker calls)**; `bb387fb296a3` (`7b` v2 6-task panel): **0/6 (0%)** across all 3 arms; `27c6b7540b0c` (Practical 600s Arm D): **0/6 (0%)**.
+- **Status**: `DONE` (PASS)
+
+---
+
+## Gate 24 (Exp 6 Gate 9) — Independent Scientific Audit & Final Deliverables
+- **Problem**: Independently audit manifests, code, raw traces, matched-pair metrics, leakage protection, UI accuracy, and clean-workspace reproducibility; produce `ORGANIZATION_DESIGN_REPORT.md`, `EXP6_INDEPENDENT_AUDIT_REPORT.md`, and updated `TRANSFER_REPORT.md`.
+- **Verification Evidence**:
+  - Independent Auditor (`agent_h_independent_auditor`, `gpt-6.2-sol`) verified **45/45** SQLite-to-JSON mirrors, **1,105/1,105** checkpoints, **4/4** frozen SHA-256 manifests (`qualification`, `coding_benchmark`, `planning_manifest`, `organization_design`), **0** hidden-test or credential leaks across **723** model requests / **340** tool calls / **126** handoffs, **2,299/2,299** live `/api/organization-design` SQLite assertions, headless Edge desktop (`1280×800`) & mobile (`390×844`) journeys across all 9 tabs (`0` overflow, `0` console/network errors), clean-workspace reproduction (`persist=False`), and full remediation closure (`R1–R3`), recording **Gate 9 Sign-Off** for the recorded `seed=42` results and rebuilt UI in `EXP6_INDEPENDENT_AUDIT_REPORT.md`.
+  - Complete repository test suite: **322 passed, 0 failed** (`pytest -v`), and clean frontend production build (`cd ui && npm run build`, `0` errors, `0` warnings).
+- **Status**: `DONE` (PASS)

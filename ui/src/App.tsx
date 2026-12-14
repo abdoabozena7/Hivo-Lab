@@ -6,8 +6,10 @@ import { FailureExplorerView } from "./components/FailureExplorerView";
 import { FlowVisualizer } from "./components/FlowVisualizer";
 import { HardwareMonitorView } from "./components/HardwareMonitorView";
 import { OrchestrationComparisonView } from "./components/OrchestrationComparisonView";
+import { OrganizationDesignView, focusOrgDesignCase } from "./components/OrganizationDesignView";
 import type {
   CaseResult,
+  ExecutionPlanResponse,
   ExperimentMeta,
   HealthResponse,
   RunListItem,
@@ -23,7 +25,8 @@ type Tab =
   | "orchestration"
   | "hardware"
   | "failures"
-  | "deployment";
+  | "deployment"
+  | "org_design";
 
 const NAV_TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "home", label: "Home", hint: "Experiments and recent runs" },
@@ -34,6 +37,7 @@ const NAV_TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "hardware", label: "Hardware Monitor", hint: "VRAM, RAM, GPU, CPU and throughput over time" },
   { id: "failures", label: "Failure Explorer", hint: "Evidence-supported failure causes" },
   { id: "deployment", label: "Deployment & Hardware", hint: "Measured requirements and offload curves" },
+  { id: "org_design", label: "Org Design (Exp 6)", hint: "Task-adaptive organization design: arms, graphs, handoffs and restructuring" },
 ];
 
 const JUMP_CARDS: { tab: Tab; title: string; text: string; tag: string }[] = [
@@ -67,6 +71,12 @@ const JUMP_CARDS: { tab: Tab; title: string; text: string; tag: string }[] = [
     text: "What each model needs on this machine, MEASURED apart from UNVALIDATED projections and NULL untested rows.",
     tag: "View F",
   },
+  {
+    tab: "org_design",
+    title: "Org Design (Exp 6)",
+    text: "Single agent vs fixed Hivo vs task-adaptive organizations: matched-pair transitions, side-by-side graphs, handoffs and restructuring diffs per task.",
+    tag: "View G",
+  },
 ];
 
 const BUDGET_MODES = ["equal_budget", "practical"];
@@ -92,6 +102,8 @@ export default function App() {
   const [maxRetries, setMaxRetries] = useState<number>(1);
   const [trials, setTrials] = useState<number>(1);
   const [budgetMode, setBudgetMode] = useState<string>("equal_budget");
+  const [reasoningEffort, setReasoningEffort] = useState<string>("");
+  const [execPlan, setExecPlan] = useState<ExecutionPlanResponse | null>(null);
 
   // Live run & inspection state
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
@@ -159,6 +171,49 @@ export default function App() {
     }
     setCaseScope("all");
   }, [currentExp?.id]);
+
+  useEffect(() => {
+    if (!currentExp || !model) return;
+    const allCases = currentExp.cases || [];
+    let caseCount = allCases.length || 1;
+    if (caseScope === "dev" || caseScope === "held_out") {
+      caseCount = Math.max(1, allCases.filter((c) => c.split === caseScope).length);
+    } else if (caseScope !== "all") {
+      caseCount = 1;
+    }
+    const usesOrch = Boolean(
+      currentExp.supports_orchestrator &&
+        selectedStrategies.some((s) => s === "asymmetric_delegation")
+    );
+    const params = new URLSearchParams({
+      model,
+      experiment: currentExp.id,
+      case_count: String(caseCount),
+      strategy_count: String(Math.max(1, selectedStrategies.length)),
+      trials: String(trials),
+    });
+    if (usesOrch && orchestratorModel) params.set("orchestrator_model", orchestratorModel);
+    if (reasoningEffort) params.set("reasoning_effort", reasoningEffort);
+
+    let cancelled = false;
+    fetch(`/api/execution-plan?${params.toString()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: ExecutionPlanResponse | null) => {
+        if (!cancelled && data) setExecPlan(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    currentExp?.id,
+    model,
+    orchestratorModel,
+    selectedStrategies.join(","),
+    caseScope,
+    trials,
+    reasoningEffort,
+  ]);
 
   async function fetchRunRecord(runId: string): Promise<RunRecord | null> {
     const res = await fetch(`/api/runs/${runId}`);
@@ -238,6 +293,7 @@ export default function App() {
       max_retries: maxRetries,
       trials: mode === "single" ? 1 : trials,
       temperature: 0.0,
+      reasoning_effort: reasoningEffort || null,
       ...(supportsBudgetMode ? { budget_mode: budgetMode } : {}),
     };
 
@@ -670,6 +726,69 @@ export default function App() {
               </div>
             </div>
 
+            {(currentExp.id === "qualification" || currentExp.id === "coding_benchmark") && (
+              <div className="field">
+                <label htmlFor="effort-select">Reasoning Effort (Thinking Models)</label>
+                <select
+                  id="effort-select"
+                  value={reasoningEffort}
+                  onChange={(e) => setReasoningEffort(e.target.value)}
+                  disabled={isRunning}
+                >
+                  <option value="">Auto (Recommended)</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high (auto 2048+ token cap)</option>
+                </select>
+              </div>
+            )}
+
+            {execPlan && (
+              <div
+                style={{
+                  background: "var(--surface-muted)",
+                  border: "1px solid var(--border)",
+                  borderRadius: 8,
+                  padding: "10px 12px",
+                  fontSize: 12,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                  <strong style={{ fontSize: 12 }}>Estimated Placement Forecast</strong>
+                  <span
+                    className={`pill ${
+                      execPlan.worker_plan.execution_mode === "mmap_layer_streaming" ? "warn" : "ok"
+                    }`}
+                    style={{ fontSize: 10, padding: "2px 7px" }}
+                  >
+                    {execPlan.worker_plan.execution_mode}
+                  </span>
+                </div>
+                <div className="mono" style={{ fontSize: 11, color: "var(--text)" }}>
+                  GPU: {execPlan.worker_plan.gpu_layers}/{execPlan.worker_plan.total_layers} layers (num_gpu=
+                  {execPlan.worker_plan.ollama_num_gpu}) · mmap={String(execPlan.worker_plan.use_mmap)}
+                </div>
+                <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                  VRAM: ~{Math.round(execPlan.worker_plan.vram_estimated_peak_mib)}/
+                  {execPlan.worker_plan.vram_total_mib} MiB (KV {Math.round(execPlan.worker_plan.vram_kv_cache_mib)}{" "}
+                  MiB) · CPU Offload: ~{(execPlan.worker_plan.cpu_offload_mib / 1024).toFixed(1)} GiB (working set ~
+                  {(execPlan.worker_plan.ram_working_set_mib / 1024).toFixed(1)} GiB)
+                </div>
+                <div className="mono" style={{ fontSize: 11, color: "var(--accent)", fontWeight: 700 }}>
+                  Est. {execPlan.worker_plan.estimated_eval_tps ?? "—"} tok/s · {execPlan.estimated_case_display}/case ·
+                  Total {execPlan.estimated_total_display} ({execPlan.total_planned_cases} cells)
+                </div>
+                {execPlan.warnings.length > 0 && (
+                  <div style={{ fontSize: 11, color: "var(--warn)", lineHeight: 1.35 }}>
+                    {execPlan.warnings[0]}
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="action-stack">
               <button
                 type="button"
@@ -786,6 +905,10 @@ export default function App() {
               liveEvents={liveEvents}
               isRunning={isRunning}
               onOpenHardware={() => setTab("hardware")}
+              onOpenOrgDesign={(caseId, strategy) => {
+                focusOrgDesignCase({ runId: loadedRun?.run_id ?? null, caseId, strategy });
+                setTab("org_design");
+              }}
             />
           </section>
         </div>
@@ -821,6 +944,13 @@ export default function App() {
       {tab === "failures" && <FailureExplorerView onOpenCaseTrace={openCaseTrace} />}
 
       {tab === "deployment" && <DeploymentRequirementsView />}
+
+      {tab === "org_design" && (
+        <OrganizationDesignView
+          onOpenCaseTrace={openCaseTrace}
+          onOpenRun={(runId) => loadRunById(runId, "comparison")}
+        />
+      )}
     </div>
   );
 }

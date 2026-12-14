@@ -627,8 +627,10 @@ def load_case_checkpoints(
     return [json.loads(raw) for key, _, raw in rows if cell_key is None or key == cell_key]
 
 
-def export_run_json(run_record: dict[str, Any], out_dir: Path) -> Path:
+def export_run_json(run_record: dict[str, Any], out_dir: Path | None = None) -> Path:
     """Atomically publish a complete JSON export alongside any previous run exports."""
+    if out_dir is None:
+        out_dir = RESULTS_DIR / "runs"
     run_id = run_record["run_id"]
     if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_id):
         raise ValueError("run_id must be a safe filename component")

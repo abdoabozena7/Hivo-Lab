@@ -27,7 +27,7 @@ from core.metrics import (
 from core.models import DEFAULT_OLLAMA_URL, ModelConfig, ModelResponse, call_model, list_ollama_models
 from core.observability import ResourceMonitor, classify_failure, compute_workspace_diff, parse_pytest_output, seal_workspace_inventory
 from core.runner import EventCallback, EventRecorder, RunCancelled
-from core.runtime import GIB, MIN_FREE_DISK_BYTES, RESULTS_PATH
+from core.runtime import GIB, MIN_FREE_DISK_BYTES, RESULTS_PATH, SEQUENTIAL_COORDINATOR, plan_model_execution
 from core.tools import TOOL_SPECS, ToolResult, execute_tool, get_tool_specs, materialize_files, validate_tool_arguments
 from .cases import (
     CAPABILITIES, CAPABILITY_BY_ID, CASES, PUBLIC_TEST_PATH, STRATEGIES, WorkspaceCase,
@@ -168,6 +168,7 @@ def resolve_model_profile(
     runtime_report: dict[str, Any] | None = None, probe_error: str | None = None,
     check_installation: bool = True, reasoning_effort: str | None = None,
     extra_options: dict[str, Any] | None = None, min_max_tokens: int | None = None,
+    num_ctx: int = 4096,
 ) -> ModelProfile:
     base = base_url.rstrip("/")
     native = provider == "ollama" and model == "gpt-oss:20b"
@@ -199,18 +200,25 @@ def resolve_model_profile(
         "runtime_evidence": runtime if local else {}, "probe_error": probe_error,
     }
     if match is not None:
-        if blocked == "not_installed":
-            blocked = None
-        if local and os.name == "nt":
-            try:
-                disk_free = shutil.disk_usage("C:\\").free
-                evidence["system_drive_free_gib"] = round(disk_free / GIB, 2)
-                if disk_free <= MIN_RUN_FREE_DISK_BYTES:
-                    blocked = "resource_exhaustion"
-            except OSError:
-                pass
-        return replace(profile, artifact_digest=match.get("digest"), quantization=match.get("quantization"),
-                       missing_reason=blocked, evidence=evidence)
+        # Any model actually installed in Ollama can execute sequentially via dynamic GPU/CPU/mmap partitioning
+        blocked = None
+        adapter = profile.adapter
+        resolved_effort = effort
+        resolved_min_tok = profile.min_max_tokens
+        resolved_opts = dict(merged_opts)
+        if not (extra_options and "num_gpu" in extra_options and "use_mmap" in extra_options):
+            plan = plan_model_execution(model, base_url=base, num_ctx=num_ctx, reasoning_effort=reasoning_effort)
+            if plan.installed:
+                adapter = plan.recommended_adapter
+                resolved_effort = plan.recommended_reasoning_effort
+                resolved_min_tok = plan.recommended_min_max_tokens if min_max_tokens is None else min_max_tokens
+                resolved_opts = {**plan.ollama_options(), **(extra_options or {})}
+                evidence["placement_plan"] = plan.to_dict()
+        return replace(
+            profile, adapter=adapter, extra_options=resolved_opts, reasoning_effort=resolved_effort,
+            min_max_tokens=resolved_min_tok, artifact_digest=match.get("digest"),
+            quantization=match.get("quantization"), missing_reason=blocked, evidence=evidence,
+        )
     if installed_models is None:
         reason = blocked or "runtime_incompatibility"
     else:
@@ -835,7 +843,12 @@ class AgentSession:
             self.docs_delivered |= turn.docs_delivered
         ledger.requests += 1
         response = self.model_fn(config, messages, tools=tools)
-        record = {**response.to_dict(), "role": role, "request_event_id": request["event_id"]}
+        record = {
+            **response.to_dict(),
+            "role": role,
+            "request_event_id": request["event_id"],
+            "artifact_digest": profile.artifact_digest,
+        }
         self.calls.append(record)
         event = self.recorder.emit("model_response", f"{role} response", ok=response.ok, data=record,
                                    parent_event_id=request["event_id"], duration_ms=response.latency_ms,
@@ -1336,7 +1349,7 @@ def run_suite(
                     result = run_workspace_case(
                         case, strategy, trial, budget=budget_for(case), config=worker.config(
                             api_key=api_key, num_ctx=config["num_ctx"], seed=seed, temperature=config["temperature"],
-                        ), profile=worker, recorder=recorder, model_fn=model_fn or call_model,
+                        ), profile=worker, recorder=recorder, model_fn=model_fn or SEQUENTIAL_COORDINATOR.call_sequential,
                         execute_agent=execute_agent, workspace_root=workspace_root, input_token_counter=input_token_counter,
                     )
                 result.extra.update(run_key=run_key, model_profile=worker.identity(), budget_mode=config["budget_mode"])
@@ -1563,7 +1576,8 @@ def run_experiment(
     modes = _validate_suite_inputs(strategies=strategies, defaults=STRATEGIES, supported=STRATEGIES, trials=trials,
                                        seeds=seeds, num_ctx=num_ctx, split=split, case_ids=case_ids, selected=selected)
     manifest = frozen_manifest(Path(__file__).with_name("manifest.json"), build_manifest())
-    profile = resolve_model_profile(model, provider, base_url, reasoning_effort=reasoning_effort, extra_options=extra_options)
+    profile = resolve_model_profile(model, provider, base_url, reasoning_effort=reasoning_effort,
+                                    extra_options=extra_options, num_ctx=num_ctx)
     qual_budget = BudgetSpec(9000, 240, 8, 8, 2048) if profile.reasoning_effort == "high" else QUALIFICATION_BUDGET
     return run_suite(
             experiment=EXPERIMENT_ID, selected=selected, strategies=modes, seeds=seeds[:trials],

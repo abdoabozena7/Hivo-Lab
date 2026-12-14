@@ -1071,3 +1071,94 @@ def test_llama_cpp_ram_preflight_skips_configs_that_cannot_fit(scratch_dir: Path
     assert skipped["estimated_cpu_resident_bytes"] == 200 * 1024**2
     mmap_mode = runtime.qualify_llama_cpp_runtime(fake, n_gpu_layers=0, total_layers=29, port=18084, load_mode="mmap", ready_timeout_seconds=15)
     assert mmap_mode["status"] != "skipped"  # file-backed pages are evictable, so the guard does not apply
+
+
+def test_hardware_agnostic_placement_planner_scales_across_machines_and_never_rejects_installed_models() -> None:
+    def make_hw(vram_mib: int | None, ram_gib: float, avail_ram_gib: float, gpu_name: str = "NVIDIA GeForce RTX 4090", cores: int = 12) -> runtime.HardwareProfile:
+        gpu = (
+            runtime.GpuProfile(
+                name=gpu_name, driver_version="560.0", cuda_version="12.6", compute_capability="8.9",
+                vram_total_mib=vram_mib, vram_used_mib=200 if vram_mib else None,
+                vram_free_mib=(vram_mib - 200) if vram_mib else None, power_limit_w=300.0,
+            )
+            if vram_mib is not None
+            else None
+        )
+        return runtime.HardwareProfile(
+            captured_at="2026-12-13T00:00:00Z", os_name="Windows 11", os_version="10.0", os_edition="Pro",
+            cpu_model="Generic 12-Core CPU", cpu_physical_cores=cores, cpu_logical_threads=cores * 2,
+            ram_total_bytes=int(ram_gib * GIB), ram_available_bytes=int(avail_ram_gib * GIB),
+            commit_limit_bytes=int(ram_gib * 2 * GIB), commit_available_bytes=int(avail_ram_gib * 2 * GIB),
+            commit_source="test", gpu=gpu, disks=[],
+        )
+
+    dense_14b = runtime.OllamaModelProfile(
+        name="custom-coder:14b", digest="11" * 32, modified_at=None, family="qwen2", architecture="Dense",
+        expert_count=None, expert_used_count=None, total_parameters=14_800_000_000, total_parameters_label="14.8B",
+        active_parameters=14_800_000_000, active_parameters_note="Dense", quantization="Q4_K_M",
+        tensor_types={}, file_size_bytes=int(8.4 * GIB), gguf_blob_path=None, gguf_blob_sha256=None,
+        gguf_blob_size_bytes=None, native_context_length=32768, serving_context_length=4096,
+        block_count=48, embedding_length=5120, capabilities=["completion", "tools"],
+        supports_tools=True, supports_thinking=False, loaded=None,
+        attention_head_count=40, attention_head_count_kv=8, attention_key_length=128, attention_value_length=128,
+    )
+    moe_20b = runtime.OllamaModelProfile(
+        name="custom-moe:20b", digest="22" * 32, modified_at=None, family="gptoss", architecture="MoE",
+        expert_count=32, expert_used_count=4, total_parameters=21_000_000_000, total_parameters_label="21B",
+        active_parameters=3_800_000_000, active_parameters_note="MoE", quantization="MXFP4",
+        tensor_types={}, file_size_bytes=int(13.0 * GIB), gguf_blob_path=None, gguf_blob_sha256=None,
+        gguf_blob_size_bytes=None, native_context_length=131072, serving_context_length=4096,
+        block_count=24, embedding_length=2880, capabilities=["completion", "tools", "thinking"],
+        supports_tools=True, supports_thinking=True, loaded=None,
+        attention_head_count=32, attention_head_count_kv=8, attention_key_length=64, attention_value_length=64,
+    )
+    huge_32b = runtime.OllamaModelProfile(
+        name="custom-coder:32b", digest="33" * 32, modified_at=None, family="qwen2", architecture="Dense",
+        expert_count=None, expert_used_count=None, total_parameters=32_500_000_000, total_parameters_label="32.5B",
+        active_parameters=32_500_000_000, active_parameters_note="Dense", quantization="Q4_K_M",
+        tensor_types={}, file_size_bytes=int(18.5 * GIB), gguf_blob_path=None, gguf_blob_sha256=None,
+        gguf_blob_size_bytes=None, native_context_length=32768, serving_context_length=4096,
+        block_count=64, embedding_length=5120, capabilities=["completion", "tools"],
+        supports_tools=True, supports_thinking=False, loaded=None,
+        attention_head_count=40, attention_head_count_kv=8, attention_key_length=128, attention_value_length=128,
+    )
+
+    # 1. 24 GiB workstation GPU fits 14B completely on GPU
+    plan_24g = runtime.compute_model_placement_plan(dense_14b, make_hw(24576, 64, 48), calibrated_report={})
+    assert plan_24g.execution_mode == "full_gpu" and plan_24g.gpu_layers == 49 and plan_24g.ollama_num_gpu == 99
+    assert plan_24g.can_execute_locally is True and (plan_24g.estimated_eval_tps or 0) > 50
+
+    # 2. 6 GiB GPU with another resident Ollama model occupying 4 GiB reclaims VRAM and computes partial split + MoE mmap
+    hw_6g_busy = make_hw(6144, 16, 6, gpu_name="NVIDIA GeForce RTX 4060 Laptop GPU", cores=8)
+    hw_6g_busy.gpu.vram_used_mib = 4400
+    resident = [{"name": "other:7b", "size": 4200 * 1024**2, "size_vram": 4200 * 1024**2}]
+    plan_moe = runtime.compute_model_placement_plan(moe_20b, hw_6g_busy, resident_models=resident, calibrated_report={})
+    assert plan_moe.execution_mode == "hybrid_moe_mmap" and 0 < plan_moe.gpu_layers < plan_moe.total_layers
+    assert plan_moe.use_mmap is True and plan_moe.evict_models_before_run == ["other:7b"]
+    assert plan_moe.recommended_adapter == "native" and plan_moe.recommended_reasoning_effort == "low"
+
+    # 3. 4 GiB GPU + 8 GiB RAM laptop running an installed 32B model switches to sequential mmap_layer_streaming instead of failing
+    plan_stream = runtime.compute_model_placement_plan(huge_32b, make_hw(4096, 8, 2.5, gpu_name="GTX 1650", cores=4), calibrated_report={})
+    assert plan_stream.execution_mode == "mmap_layer_streaming" and plan_stream.use_mmap is True
+    assert plan_stream.can_execute_locally is True and plan_stream.disk_streamed_per_token_mib > 0
+    assert any("stream" in w.lower() for w in plan_stream.warnings)
+    assert not any("without oom" in w.lower() or "never overflow" in w.lower() for w in plan_stream.warnings)
+
+    # 4. CPU-only laptop (no discrete GPU) runs 14B in system RAM via mmap
+    plan_cpu = runtime.compute_model_placement_plan(dense_14b, make_hw(None, 32, 20, cores=8), calibrated_report={})
+    assert plan_cpu.execution_mode == "cpu_only_ram" and plan_cpu.gpu_layers == 0 and plan_cpu.ollama_num_gpu == 0
+
+
+def test_sequential_coordinator_evicts_competing_models_and_injects_computed_options(fake_ollama) -> None:
+    from core.models import ModelConfig
+
+    fake = fake_ollama()
+    fake.resident = True
+    fake._listed = lambda: [{"name": "competing:7b", "model": "competing:7b", "size": GIB, "size_vram": GIB, "context_length": 4096}]
+    coord = runtime.SequentialOllamaCoordinator()
+    cfg = ModelConfig(model=FAKE_MODEL, provider="ollama", base_url=fake.url, max_tokens=16, num_ctx=4096)
+    resp = coord.call_sequential(cfg, [{"role": "user", "content": "hi"}])
+    assert resp.ok is True
+    assert "unload" in fake.events  # competing:7b was unloaded sequentially before FAKE_MODEL ran
+    sent_opts = fake.generations[-1]["options"]
+    assert "num_gpu" in sent_opts and sent_opts["use_mmap"] is True

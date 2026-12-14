@@ -13,7 +13,8 @@ import json
 import re
 from typing import Any
 
-from core.models import ModelConfig, ModelResponse, call_model
+from core.models import ModelConfig, ModelResponse
+from core.runtime import SEQUENTIAL_COORDINATOR
 from core.tools import ToolSpec, validate_tool_arguments
 
 STRATEGIES = ["native", "structured_json", "simplified_protocol"]
@@ -353,4 +354,4 @@ def execute_strategy_call(
     tools: list[dict[str, Any]] | None,
     schema: dict[str, Any] | None,
 ) -> ModelResponse:
-    return call_model(config, messages, tools=tools, response_schema=schema)
+    return SEQUENTIAL_COORDINATOR.call_sequential(config, messages, tools=tools, response_schema=schema)

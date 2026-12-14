@@ -424,8 +424,9 @@ def run_experiment(
         installed, error = _installed_models(base_url)
         preflight = {"installed_models": installed, "probe_error": error, "runtime_report": load_runtime_report()}
     profile = resolve_model_profile(model, provider, base_url, reasoning_effort=reasoning_effort,
-                                    extra_options=extra_options, **preflight)
-    planner = (resolve_model_profile(orchestrator_model or "qwen2.5-coder:14b", provider, base_url, **preflight)
+                                    extra_options=extra_options, num_ctx=num_ctx, **preflight)
+    planner = (resolve_model_profile(orchestrator_model or "qwen2.5-coder:14b", provider, base_url,
+                                     num_ctx=num_ctx, **preflight)
                if "asymmetric_delegation" in chosen else None)
     qualification = _qualification_evidence(profile, num_ctx, db_path) if require_qualification or set(chosen) & AWARE else []
     counts = capability_observations(qualification)

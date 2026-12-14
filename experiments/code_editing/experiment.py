@@ -18,8 +18,10 @@ import tempfile
 import threading
 from typing import Any
 
-from core.metrics import CaseResult, capture_resources, make_run_record, save_run
-from core.models import DEFAULT_OLLAMA_URL, ModelConfig, call_model
+from core.metrics import CaseResult, capture_resources, export_run_json, make_run_record, save_run
+from core.models import DEFAULT_OLLAMA_URL, ModelConfig
+from core.runtime import SEQUENTIAL_COORDINATOR
+call_model = SEQUENTIAL_COORDINATOR.call_sequential
 from core.runner import EventCallback, EventRecorder, RunCancelled
 from core.tools import execute_tool, materialize_files
 from experiments.code_editing.cases import CodeEditingCase, get_cases
@@ -469,6 +471,7 @@ def run_experiment(
     )
     if persist:
         save_run(record)
+        export_run_json(record)
     return record
 
 

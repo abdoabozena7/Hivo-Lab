@@ -363,7 +363,7 @@ def detect_hardware_profile(drives: tuple[str, ...] = ("C:\\", "D:\\")) -> Hardw
     for drive in drives:
         if os.path.exists(drive):
             usage = shutil.disk_usage(drive)
-            disks.append(DiskProfile(drive=drive.rstrip("\\/"), total_bytes=usage.total, free_bytes=usage.free))
+            disks.append(DiskProfile(drive=drive.rstrip("\\/"), total_bytes=getattr(usage, "total", usage.free), free_bytes=usage.free))
     commit_limit, commit_available, commit_source = commit_memory()
     return HardwareProfile(
         captured_at=utc_now(),
@@ -581,6 +581,10 @@ class OllamaModelProfile:
     supports_tools: bool
     supports_thinking: bool
     loaded: dict[str, Any] | None
+    attention_head_count: int | None = None
+    attention_head_count_kv: int | None = None
+    attention_key_length: int | None = None
+    attention_value_length: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -700,6 +704,10 @@ def inspect_ollama_model(
             if loaded
             else None
         ),
+        attention_head_count=_arch_value(info, "attention.head_count"),
+        attention_head_count_kv=_arch_value(info, "attention.head_count_kv"),
+        attention_key_length=_arch_value(info, "attention.key_length"),
+        attention_value_length=_arch_value(info, "attention.value_length"),
     )
 
 
@@ -2394,6 +2402,580 @@ def paired_runtime_probe(
     }
 
 
+# --------------------------------------------------------------------------- adaptive sequential placement & time planner
+
+
+def _format_duration_human(seconds: float | None) -> str:
+    if seconds is None or not math.isfinite(seconds):
+        return "Unavailable"
+    total = max(0, int(round(seconds)))
+    if total < 60:
+        return f"~{total}s"
+    mins, secs = divmod(total, 60)
+    if mins < 60:
+        return f"~{mins}m {secs}s" if secs else f"~{mins}m"
+    hours, rem_mins = divmod(mins, 60)
+    return f"~{hours}h {rem_mins}m"
+
+
+def estimate_kv_cache_bytes(profile: OllamaModelProfile, num_ctx: int = 4096) -> int:
+    """Compute FP16 KV-cache footprint at `num_ctx` from GGUF attention dimensions (with safe fallback)."""
+    ctx = max(256, int(num_ctx))
+    blocks = profile.block_count if isinstance(profile.block_count, int) and profile.block_count > 0 else None
+    heads = profile.attention_head_count if isinstance(profile.attention_head_count, int) and profile.attention_head_count > 0 else None
+    kv_heads = (
+        profile.attention_head_count_kv
+        if isinstance(profile.attention_head_count_kv, int) and profile.attention_head_count_kv > 0
+        else heads
+    )
+    embed = profile.embedding_length if isinstance(profile.embedding_length, int) and profile.embedding_length > 0 else None
+    key_len = (
+        profile.attention_key_length
+        if isinstance(profile.attention_key_length, int) and profile.attention_key_length > 0
+        else ((embed // heads) if embed and heads else None)
+    )
+    val_len = (
+        profile.attention_value_length
+        if isinstance(profile.attention_value_length, int) and profile.attention_value_length > 0
+        else key_len
+    )
+    if blocks and kv_heads and key_len and val_len:
+        # 2 bytes per FP16 element across K and V per transformer block
+        return int(blocks * kv_heads * (key_len + val_len) * 2 * ctx)
+    if blocks and embed:
+        # Typical GQA (~1/4 KV heads) FP16 fallback when head counts are omitted
+        return int(blocks * embed * 4 * 0.25 * ctx)
+    size = profile.file_size_bytes or profile.gguf_blob_size_bytes or (4 * GIB)
+    return int(size * 0.06 * (ctx / 4096.0))
+
+
+def _heuristic_gpu_bandwidth_gbps(gpu: GpuProfile | None) -> float:
+    if gpu is None or not gpu.vram_total_mib:
+        return 0.0
+    name = (gpu.name or "").lower()
+    table = (
+        ("5090", 1790.0), ("4090", 1008.0), ("3090", 936.0), ("a100", 1555.0), ("h100", 2000.0),
+        ("4080", 716.0), ("3080", 760.0), ("4070 ti", 504.0), ("4070", 504.0), ("3070", 448.0),
+        ("4060 ti", 288.0), ("4060", 272.0), ("3060 ti", 448.0), ("3060", 305.0), ("2080", 448.0),
+        ("2070", 448.0), ("2060", 336.0), ("a6000", 768.0), ("a5000", 768.0), ("a4000", 448.0),
+        ("t4", 320.0), ("l4", 300.0), ("1660", 192.0), ("1650", 128.0), ("3050", 192.0), ("4050", 192.0),
+    )
+    for token, bw in table:
+        if token in name:
+            return bw * 0.85 if "laptop" in name and token not in ("3060", "4060", "4050", "3050") else bw
+    if gpu.power_limit_w and gpu.power_limit_w > 0:
+        return round(min(900.0, max(96.0, gpu.power_limit_w * 2.3)), 1)
+    return round(min(700.0, max(110.0, (gpu.vram_total_mib / 1024.0) * 45.0)), 1)
+
+
+def estimate_host_bandwidths(
+    hardware: HardwareProfile, calibrated_report: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Resolve GPU, CPU RAM, and Disk sequential read bandwidths (using calibrated host data only when hardware matches)."""
+    report = calibrated_report if isinstance(calibrated_report, dict) else {}
+    ref_hw = report.get("hardware") or {}
+    ref_gpu = (ref_hw.get("gpu") or {}).get("name")
+    cur_gpu = hardware.gpu.name if hardware.gpu else None
+    bw_model = report.get("bandwidth_model_derived") or {}
+    if (
+        cur_gpu and ref_gpu == cur_gpu
+        and ref_hw.get("cpu_model") == hardware.cpu_model
+        and bw_model.get("gpu_bytes_per_s") and bw_model.get("cpu_bytes_per_s")
+    ):
+        return {
+            "source": "calibrated_host",
+            "gpu_bytes_per_s": float(bw_model["gpu_bytes_per_s"]),
+            "cpu_bytes_per_s": float(bw_model["cpu_bytes_per_s"]),
+            "disk_bytes_per_s": 2.1 * 1e9,
+        }
+    cores = hardware.cpu_physical_cores or max(2, (hardware.cpu_logical_threads or 4) // 2)
+    gpu_gbps = _heuristic_gpu_bandwidth_gbps(hardware.gpu)
+    cpu_gbps = round(min(96.0, max(16.0, cores * 4.25)), 1)
+    disk_gbps = 2.0
+    return {
+        "source": "hardware_heuristic",
+        "gpu_bytes_per_s": gpu_gbps * 1e9,
+        "cpu_bytes_per_s": cpu_gbps * 1e9,
+        "disk_bytes_per_s": disk_gbps * 1e9,
+    }
+
+
+@dataclass
+class ModelPlacementPlan:
+    model: str
+    installed: bool
+    architecture: str | None
+    quantization: str | None
+    total_parameters: int | None
+    active_parameters: int | None
+    model_size_bytes: int
+    num_ctx: int
+    total_layers: int
+    gpu_layers: int
+    cpu_layers: int
+    ollama_num_gpu: int
+    use_mmap: bool
+    execution_mode: str
+    vram_total_mib: int
+    vram_usable_budget_mib: float
+    vram_kv_cache_mib: float
+    vram_weights_mib: float
+    vram_estimated_peak_mib: float
+    ram_total_mib: float
+    ram_effective_available_mib: float
+    ram_safe_budget_mib: float
+    cpu_offload_mib: float
+    ram_working_set_mib: float
+    disk_streamed_per_token_mib: float
+    active_bytes_per_token: int
+    reclaimable_ollama_vram_mib: float
+    reclaimable_ollama_ram_mib: float
+    evict_models_before_run: list[str]
+    recommended_adapter: str
+    recommended_reasoning_effort: str | None
+    recommended_min_max_tokens: int
+    bandwidth_source: str
+    gpu_bandwidth_gbps: float
+    cpu_bandwidth_gbps: float
+    disk_bandwidth_gbps: float
+    estimated_load_seconds: float | None
+    estimated_eval_tps: float | None
+    estimated_prompt_tps: float | None
+    can_execute_locally: bool
+    warnings: list[str] = field(default_factory=list)
+    explanation: str = ""
+
+    def ollama_options(self) -> dict[str, Any]:
+        return {"num_gpu": self.ollama_num_gpu, "use_mmap": self.use_mmap}
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def compute_model_placement_plan(
+    profile: OllamaModelProfile,
+    hardware: HardwareProfile,
+    *,
+    num_ctx: int = 4096,
+    resident_models: list[dict[str, Any]] | None = None,
+    calibrated_report: dict[str, Any] | None = None,
+    reasoning_effort: str | None = None,
+    installed: bool = True,
+) -> ModelPlacementPlan:
+    """Compute exact layer split (`num_gpu`), `use_mmap`, memory working set, and speed for ANY model on ANY host."""
+    ctx = max(256, int(num_ctx))
+    model_bytes = int(profile.file_size_bytes or profile.gguf_blob_size_bytes or 0)
+    total_layers = (
+        int(profile.block_count) + 1
+        if isinstance(profile.block_count, int) and profile.block_count > 0
+        else max(1, round(max(model_bytes, 512 * MIB) / (160 * MIB)))
+    )
+
+    resident = resident_models or []
+    target_names = {profile.name, profile.name if ":" in profile.name else f"{profile.name}:latest"}
+    evict_names = [
+        str(m.get("name") or m.get("model"))
+        for m in resident
+        if (m.get("name") or m.get("model")) and (m.get("name") or m.get("model")) not in target_names
+    ]
+    # Because Hivo Lab's sequential coordinator unloads other resident Ollama models first,
+    # their VRAM/RAM is reclaimable for this model's placement calculation (plus our own if already loaded).
+    reclaimable_vram_bytes = sum(int(m.get("size_vram") or 0) for m in resident)
+    reclaimable_ram_bytes = sum(max(0, int(m.get("size") or 0) - int(m.get("size_vram") or 0)) for m in resident)
+
+    vram_total_mib = int(hardware.gpu.vram_total_mib or 0) if hardware.gpu else 0
+    vram_total_bytes = vram_total_mib * MIB
+    vram_used_bytes = int(hardware.gpu.vram_used_mib or 0) * MIB if hardware.gpu else 0
+    non_ollama_vram_bytes = max(0, vram_used_bytes - reclaimable_vram_bytes)
+    compute_reserve_bytes = (
+        min(max(350 * MIB, int(vram_total_bytes * 0.055)), 768 * MIB) if vram_total_bytes > 0 else 0
+    )
+    kv_bytes = estimate_kv_cache_bytes(profile, ctx)
+    vram_weight_budget = max(0, vram_total_bytes - non_ollama_vram_bytes - compute_reserve_bytes - kv_bytes)
+
+    bytes_per_layer = model_bytes / total_layers if total_layers > 0 and model_bytes > 0 else 0.0
+    if vram_total_bytes == 0 or model_bytes == 0 or vram_weight_budget <= 0:
+        gpu_layers = 0
+        ollama_num_gpu = 0
+    elif model_bytes <= vram_weight_budget:
+        gpu_layers = total_layers
+        ollama_num_gpu = 99
+    else:
+        gpu_layers = max(0, min(total_layers, int(vram_weight_budget // bytes_per_layer)))
+        ollama_num_gpu = gpu_layers
+
+    cpu_layers = max(0, total_layers - gpu_layers)
+    gpu_weight_bytes = min(model_bytes, int(round(gpu_layers * bytes_per_layer))) if gpu_layers < total_layers else model_bytes
+    cpu_weight_bytes = max(0, model_bytes - gpu_weight_bytes)
+
+    effective_ram_avail = hardware.ram_available_bytes + reclaimable_ram_bytes
+    os_ram_reserve = min(max(1024 * MIB, int(hardware.ram_total_bytes * 0.08)), 2048 * MIB)
+    # Modern OS memory managers trim idle background working sets up to ~52% of physical RAM before disk-thrashing active mmap pages
+    reclaimable_working_set = int(hardware.ram_total_bytes * 0.52)
+    safe_ram_budget = max(256 * MIB, effective_ram_avail - os_ram_reserve, reclaimable_working_set)
+
+    active_ratio = (
+        min(1.0, max(0.05, profile.active_parameters / profile.total_parameters))
+        if profile.active_parameters and profile.total_parameters and profile.total_parameters > 0
+        else (
+            min(1.0, max(0.1, (profile.expert_used_count / profile.expert_count) + 0.08))
+            if profile.architecture == "MoE" and profile.expert_count and profile.expert_used_count
+            else 1.0
+        )
+    )
+    active_bytes_per_token = int(round(model_bytes * active_ratio))
+    gpu_fraction = gpu_layers / total_layers if total_layers > 0 else 0.0
+    gpu_active_bytes = min(gpu_weight_bytes, int(round(active_bytes_per_token * gpu_fraction)))
+    cpu_active_bytes = max(0, active_bytes_per_token - gpu_active_bytes)
+
+    # Always enable file-backed memory mapping (`use_mmap=True`) so OS page cache streams offloaded/MoE tensors
+    # cleanly without allocating huge private commit blocks or crashing with "requires more system memory".
+    use_mmap = True
+    ram_working_set_bytes = min(cpu_weight_bytes, max(cpu_active_bytes, min(cpu_weight_bytes, safe_ram_budget)))
+    disk_streamed_bytes = max(0, cpu_active_bytes - safe_ram_budget)
+
+    warnings: list[str] = []
+    if cpu_layers == 0:
+        mode = "full_gpu"
+    elif gpu_layers == 0 and disk_streamed_bytes == 0:
+        mode = "cpu_only_ram"
+        warnings.append("No usable GPU layers available; running sequentially in system RAM via mmap.")
+    elif disk_streamed_bytes > 0:
+        mode = "mmap_layer_streaming"
+        warnings.append(
+            f"Active CPU layer footprint ({round(cpu_active_bytes / GIB, 2)} GiB/token) exceeds estimated RAM working-set budget "
+            f"({round(safe_ram_budget / GIB, 2)} GiB). Hivo Lab will request use_mmap=True to stream "
+            f"~{round(disk_streamed_bytes / GIB, 2)} GiB/token from disk at reduced speed (subject to OS pagefile/commit limits)."
+        )
+    elif profile.architecture == "MoE":
+        mode = "hybrid_moe_mmap"
+    else:
+        mode = "hybrid_gpu_cpu"
+
+    if evict_names:
+        warnings.append(
+            f"Sequential mode will automatically unload resident model(s) ({', '.join(evict_names)}) before loading {profile.name}."
+        )
+
+    bw = estimate_host_bandwidths(hardware, calibrated_report)
+    b_gpu, b_cpu, b_disk = bw["gpu_bytes_per_s"], bw["cpu_bytes_per_s"], bw["disk_bytes_per_s"]
+    ram_cached_active = min(cpu_active_bytes, safe_ram_budget)
+
+    if model_bytes > 0:
+        sec_per_token = (
+            (gpu_active_bytes / b_gpu if b_gpu > 0 else 0.0)
+            + (ram_cached_active / b_cpu if b_cpu > 0 else 0.0)
+            + (disk_streamed_bytes / b_disk if b_disk > 0 else 0.0)
+            + 0.0008
+        )
+        eval_tps = round(1.0 / max(sec_per_token, 1e-4), 2)
+        prompt_mult = 28.0 if cpu_layers == 0 else (14.0 if disk_streamed_bytes == 0 else 3.5)
+        prompt_tps = round(eval_tps * prompt_mult, 1)
+        load_s = round(
+            (gpu_weight_bytes / min(max(b_disk, 5e8), 2.5e9))
+            + (0.6 if use_mmap else (cpu_weight_bytes / max(b_disk, 5e8)))
+            + 1.5,
+            1,
+        )
+    else:
+        eval_tps = prompt_tps = load_s = None
+
+    native_thinking_tools = bool(profile.supports_thinking and profile.supports_tools)
+    adapter = "native" if native_thinking_tools else "call_protocol"
+    effort = reasoning_effort if reasoning_effort is not None else ("low" if profile.supports_thinking else None)
+    min_tok = 2048 if effort == "high" else (1024 if profile.supports_thinking else 0)
+    if effort == "high" and profile.supports_thinking:
+        warnings.append(
+            "High reasoning effort shares token output budget with thinking; Hivo Lab automatically raises per-call max_tokens >= 2048."
+        )
+
+    vram_peak_bytes = (
+        non_ollama_vram_bytes + gpu_weight_bytes + (kv_bytes if gpu_layers > 0 else 0) + (256 * MIB if gpu_layers > 0 else 0)
+    )
+    explanation = (
+        f"Sequential {mode}: {gpu_layers}/{total_layers} layers on GPU (num_gpu={ollama_num_gpu}), "
+        f"{cpu_layers} layers via CPU/mmap (use_mmap={use_mmap}), KV cache {round(kv_bytes / MIB, 0):.0f} MiB @ ctx={ctx}, "
+        f"estimated {eval_tps} tok/s."
+    )
+
+    return ModelPlacementPlan(
+        model=profile.name,
+        installed=installed,
+        architecture=profile.architecture,
+        quantization=profile.quantization,
+        total_parameters=profile.total_parameters,
+        active_parameters=profile.active_parameters,
+        model_size_bytes=model_bytes,
+        num_ctx=ctx,
+        total_layers=total_layers,
+        gpu_layers=gpu_layers,
+        cpu_layers=cpu_layers,
+        ollama_num_gpu=ollama_num_gpu,
+        use_mmap=use_mmap,
+        execution_mode=mode,
+        vram_total_mib=vram_total_mib,
+        vram_usable_budget_mib=round(vram_weight_budget / MIB, 1),
+        vram_kv_cache_mib=round(kv_bytes / MIB, 1),
+        vram_weights_mib=round(gpu_weight_bytes / MIB, 1),
+        vram_estimated_peak_mib=round(min(vram_total_bytes, vram_peak_bytes) / MIB, 1) if vram_total_bytes else 0.0,
+        ram_total_mib=round(hardware.ram_total_bytes / MIB, 1),
+        ram_effective_available_mib=round(effective_ram_avail / MIB, 1),
+        ram_safe_budget_mib=round(safe_ram_budget / MIB, 1),
+        cpu_offload_mib=round(cpu_weight_bytes / MIB, 1),
+        ram_working_set_mib=round(ram_working_set_bytes / MIB, 1),
+        disk_streamed_per_token_mib=round(disk_streamed_bytes / MIB, 1),
+        active_bytes_per_token=active_bytes_per_token,
+        reclaimable_ollama_vram_mib=round(reclaimable_vram_bytes / MIB, 1),
+        reclaimable_ollama_ram_mib=round(reclaimable_ram_bytes / MIB, 1),
+        evict_models_before_run=evict_names,
+        recommended_adapter=adapter,
+        recommended_reasoning_effort=effort,
+        recommended_min_max_tokens=min_tok,
+        bandwidth_source=bw["source"],
+        gpu_bandwidth_gbps=round(b_gpu / 1e9, 1),
+        cpu_bandwidth_gbps=round(b_cpu / 1e9, 1),
+        disk_bandwidth_gbps=round(b_disk / 1e9, 1),
+        estimated_load_seconds=load_s,
+        estimated_eval_tps=eval_tps,
+        estimated_prompt_tps=prompt_tps,
+        can_execute_locally=installed and model_bytes > 0,
+        warnings=warnings,
+        explanation=explanation,
+    )
+
+
+def _load_calibrated_report() -> dict[str, Any]:
+    try:
+        return json.loads(RESULTS_PATH.read_text(encoding="utf-8")) if RESULTS_PATH.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def plan_model_execution(
+    model: str,
+    *,
+    base_url: str = DEFAULT_OLLAMA_URL,
+    num_ctx: int = 4096,
+    reasoning_effort: str | None = None,
+    hardware: HardwareProfile | None = None,
+    calibrated_report: dict[str, Any] | None = None,
+    timeout_seconds: float = 15.0,
+) -> ModelPlacementPlan:
+    """Inspect host + live Ollama model (or registry fallback if not yet pulled) and compute its sequential execution plan."""
+    hw = hardware or detect_hardware_profile()
+    report = calibrated_report if calibrated_report is not None else _load_calibrated_report()
+    resident: list[dict[str, Any]] = []
+    try:
+        resident = list_loaded_models(base_url)
+    except RuntimeRequestError:
+        pass
+    try:
+        prof = inspect_ollama_model(model, base_url=base_url, timeout_seconds=timeout_seconds)
+        return compute_model_placement_plan(
+            prof, hw, num_ctx=num_ctx, resident_models=resident,
+            calibrated_report=report, reasoning_effort=reasoning_effort, installed=True,
+        )
+    except RuntimeRequestError:
+        reg_bytes = 0
+        try:
+            manifest = fetch_registry_manifest(model, timeout_seconds=8.0)
+            reg_bytes = int(manifest.get("model_layer_bytes") or manifest.get("total_bytes") or 0)
+        except RuntimeRequestError:
+            pass
+        fallback_prof = OllamaModelProfile(
+            name=model, digest=None, modified_at=None, family=None, architecture="Dense",
+            expert_count=None, expert_used_count=None, total_parameters=None, total_parameters_label=None,
+            active_parameters=None, active_parameters_note="Model not installed locally.", quantization=None,
+            tensor_types={}, file_size_bytes=reg_bytes or None, gguf_blob_path=None, gguf_blob_sha256=None,
+            gguf_blob_size_bytes=None, native_context_length=None, serving_context_length=None,
+            block_count=None, embedding_length=None, capabilities=[], supports_tools=True, supports_thinking=False,
+            loaded=None,
+        )
+        plan = compute_model_placement_plan(
+            fallback_prof, hw, num_ctx=num_ctx, resident_models=resident,
+            calibrated_report=report, reasoning_effort=reasoning_effort, installed=False,
+        )
+        plan.warnings.insert(0, f"Model '{model}' is not currently installed in Ollama (`ollama pull {model}`).")
+        return plan
+
+
+_EXPERIMENT_WORKLOAD_PROFILES: dict[str, tuple[float, int, int]] = {
+    # (avg_model_calls_per_case, avg_uncached_input_tokens_per_call, avg_output_tokens_per_call)
+    "tool_calling": (1.1, 220, 25),
+    "code_editing": (1.2, 360, 95),
+    "decomposition": (2.8, 450, 190),
+    "qualification": (2.5, 420, 75),
+    "coding_benchmark": (3.5, 450, 90),
+}
+
+
+def plan_experiment_execution(
+    experiment: str,
+    model: str,
+    *,
+    orchestrator_model: str | None = None,
+    base_url: str = DEFAULT_OLLAMA_URL,
+    num_ctx: int = 4096,
+    case_count: int = 1,
+    strategy_count: int = 1,
+    trials: int = 1,
+    reasoning_effort: str | None = None,
+    hardware: HardwareProfile | None = None,
+    calibrated_report: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compute a complete pre-execution memory, layer-partition, sequential-swap, and duration plan for a run."""
+    hw = hardware or detect_hardware_profile()
+    report = calibrated_report if calibrated_report is not None else _load_calibrated_report()
+    worker_plan = plan_model_execution(
+        model, base_url=base_url, num_ctx=num_ctx, reasoning_effort=reasoning_effort,
+        hardware=hw, calibrated_report=report,
+    )
+    orch_plan = (
+        plan_model_execution(
+            orchestrator_model, base_url=base_url, num_ctx=num_ctx,
+            hardware=hw, calibrated_report=report,
+        )
+        if orchestrator_model and orchestrator_model != model
+        else None
+    )
+
+    calls_per_case, in_tok_per_call, out_tok_per_call = _EXPERIMENT_WORKLOAD_PROFILES.get(
+        experiment, (3.0, 700, 160)
+    )
+    if worker_plan.recommended_reasoning_effort == "high":
+        out_tok_per_call = int(out_tok_per_call * 4.5)
+    elif worker_plan.recommended_reasoning_effort in ("low", "medium"):
+        out_tok_per_call = int(out_tok_per_call * 2.1)
+
+    total_cells = max(1, int(case_count) * max(1, int(strategy_count)) * max(1, int(trials)))
+    case_seconds: float | None = None
+    total_seconds: float | None = None
+    swap_count = 0
+    swap_overhead_seconds = 0.0
+
+    if worker_plan.estimated_eval_tps and worker_plan.estimated_prompt_tps:
+        prefill_s = (calls_per_case * in_tok_per_call) / max(worker_plan.estimated_prompt_tps, 1.0)
+        decode_s = (calls_per_case * out_tok_per_call) / max(worker_plan.estimated_eval_tps, 0.05)
+        tool_verify_s = 1.8 if experiment in ("qualification", "coding_benchmark", "decomposition", "code_editing") else 0.4
+        case_seconds = round(prefill_s + decode_s + tool_verify_s, 1)
+        initial_load_s = worker_plan.estimated_load_seconds or 0.0
+        if orch_plan is not None and orch_plan.estimated_load_seconds is not None:
+            # Dual-model runs swap sequentially between orchestrator and worker so only one model occupies VRAM/RAM
+            swap_count = max(2, int(case_count) * max(1, int(trials)) * 2)
+            avg_swap = ((worker_plan.estimated_load_seconds or 3.0) + (orch_plan.estimated_load_seconds or 3.0)) / 2.0
+            swap_overhead_seconds = round(swap_count * avg_swap, 1)
+        total_seconds = round(initial_load_s + total_cells * case_seconds + swap_overhead_seconds, 1)
+
+    warnings = list(worker_plan.warnings)
+    if orch_plan is not None:
+        warnings.extend(w for w in orch_plan.warnings if w not in warnings)
+        warnings.append(
+            f"Dual-model sequential swap forecast: Hivo Lab will request eviction of '{model}' <-> '{orchestrator_model}' between roles "
+            f"(~{swap_count} swaps, ~{_format_duration_human(swap_overhead_seconds)} estimated swap overhead) to reduce concurrent VRAM/RAM contention."
+        )
+
+    return {
+        "experiment": experiment,
+        "sequential_mode": True,
+        "total_planned_cases": total_cells,
+        "case_count": int(case_count),
+        "strategy_count": int(strategy_count),
+        "trials": int(trials),
+        "worker_plan": worker_plan.to_dict(),
+        "orchestrator_plan": orch_plan.to_dict() if orch_plan else None,
+        "estimated_calls_per_case": calls_per_case,
+        "estimated_case_seconds": case_seconds,
+        "estimated_case_display": _format_duration_human(case_seconds),
+        "estimated_swap_count": swap_count,
+        "estimated_swap_overhead_seconds": swap_overhead_seconds,
+        "estimated_total_seconds": total_seconds,
+        "estimated_total_display": _format_duration_human(total_seconds),
+        "warnings": warnings,
+    }
+
+
+class SequentialOllamaCoordinator:
+    """Enforces 1-at-a-time model residency and dynamic layer/mmap placement across all local Ollama calls."""
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._plan_cache: dict[tuple[str, str, int, str | None], ModelPlacementPlan] = {}
+        self._last_model_by_url: dict[str, str] = {}
+
+    def clear_cache(self) -> None:
+        with self._lock:
+            self._plan_cache.clear()
+            self._last_model_by_url.clear()
+
+    def get_or_compute_plan(
+        self, model: str, base_url: str = DEFAULT_OLLAMA_URL, num_ctx: int = 4096, reasoning_effort: str | None = None
+    ) -> ModelPlacementPlan:
+        key = (base_url.rstrip("/"), model, int(num_ctx or 4096), reasoning_effort)
+        with self._lock:
+            cached = self._plan_cache.get(key)
+            if cached is not None:
+                return cached
+            plan = plan_model_execution(model, base_url=base_url, num_ctx=int(num_ctx or 4096), reasoning_effort=reasoning_effort)
+            if plan.installed:
+                self._plan_cache[key] = plan
+            return plan
+
+    def ensure_exclusive_residency(
+        self, model: str, base_url: str = DEFAULT_OLLAMA_URL, wait_seconds: float = UNLOAD_WAIT_SECONDS
+    ) -> dict[str, bool]:
+        """Evict every resident Ollama model OTHER than `model` before loading `model` sequentially."""
+        base = base_url.rstrip("/")
+        evicted: dict[str, bool] = {}
+        with self._lock:
+            try:
+                loaded = list_loaded_models(base)
+            except RuntimeRequestError:
+                return evicted
+            wanted = {model, model if ":" in model else f"{model}:latest"}
+            for entry in loaded:
+                name = entry.get("name") or entry.get("model")
+                if name and name not in wanted:
+                    try:
+                        evicted[str(name)] = unload_model(str(name), base, wait_seconds)
+                    except RuntimeRequestError:
+                        evicted[str(name)] = False
+            self._last_model_by_url[base] = model
+        return evicted
+
+    def call_sequential(
+        self,
+        config: Any,
+        messages: list[dict[str, Any]],
+        *,
+        tools: list[dict[str, Any]] | None = None,
+        response_schema: dict[str, Any] | None = None,
+        auto_options: bool = True,
+    ) -> Any:
+        """Execute a model call sequentially, evicting competing Ollama models and applying computed num_gpu/use_mmap."""
+        from dataclasses import replace as dc_replace
+        from core.models import call_model
+
+        if getattr(config, "provider", None) != "ollama":
+            return call_model(config, messages, tools=tools, response_schema=response_schema)
+
+        with self._lock:
+            self.ensure_exclusive_residency(config.model, config.base_url)
+            effective_cfg = config
+            if auto_options:
+                existing = dict(config.extra_options or {})
+                if "num_gpu" not in existing or "use_mmap" not in existing:
+                    plan = self.get_or_compute_plan(
+                        config.model, config.base_url, config.num_ctx or 4096, config.reasoning_effort
+                    )
+                    if plan.installed:
+                        merged = {**plan.ollama_options(), **existing}
+                        effective_cfg = dc_replace(config, extra_options=merged)
+            return call_model(effective_cfg, messages, tools=tools, response_schema=response_schema)
+
+
+SEQUENTIAL_COORDINATOR = SequentialOllamaCoordinator()
+
+
 # --------------------------------------------------------------------------- persistence + CLI
 
 
@@ -2414,6 +2996,15 @@ def main(argv: list[str] | None = None) -> int:
     hardware_p = sub.add_parser("hardware", help="print the detected hardware profile")
     inspect_p = sub.add_parser("inspect", help="print an Ollama model profile")
     inspect_p.add_argument("model")
+    plan_p = sub.add_parser("plan", help="compute dynamic GPU/CPU/mmap layer placement and run-time estimate for any model")
+    plan_p.add_argument("model")
+    plan_p.add_argument("--experiment", default="coding_benchmark")
+    plan_p.add_argument("--orchestrator", default=None)
+    plan_p.add_argument("--num-ctx", type=int, default=4096)
+    plan_p.add_argument("--cases", type=int, default=1)
+    plan_p.add_argument("--strategies", type=int, default=1)
+    plan_p.add_argument("--trials", type=int, default=1)
+    plan_p.add_argument("--think", default=None)
     registry_p = sub.add_parser("registry", help="print exact registry layer sizes and the disk budget for a model")
     registry_p.add_argument("model")
     qualify_p = sub.add_parser("qualify", help="cold/warm/tool-smoke qualification on Ollama")
@@ -2466,7 +3057,7 @@ def main(argv: list[str] | None = None) -> int:
     llama_p.add_argument("--extra", default="", help="extra llama-server arguments, e.g. '--n-cpu-moe 12'")
     llama_p.add_argument("--allow-ram-overcommit", action="store_true")
     llama_p.add_argument("--max-tokens", type=int, default=128)
-    for p in (hardware_p, inspect_p, registry_p, qualify_p, probe_p, replay_p, paired_p, wddm_p, thermal_p, llama_p):
+    for p in (hardware_p, inspect_p, plan_p, registry_p, qualify_p, probe_p, replay_p, paired_p, wddm_p, thermal_p, llama_p):
         p.add_argument("--save-key", default=None, help="'/'-separated path inside results/runtime_qualification.json")
     args = parser.parse_args(argv)
 
@@ -2490,6 +3081,17 @@ def _run_command(args: argparse.Namespace) -> Any:
         return detect_hardware_profile().to_dict()
     if args.command == "inspect":
         return inspect_ollama_model(args.model).to_dict()
+    if args.command == "plan":
+        return plan_experiment_execution(
+            args.experiment,
+            args.model,
+            orchestrator_model=args.orchestrator,
+            num_ctx=args.num_ctx,
+            case_count=args.cases,
+            strategy_count=args.strategies,
+            trials=args.trials,
+            reasoning_effort=args.think,
+        )
     if args.command == "registry":
         output = fetch_registry_manifest(args.model)
         free = {d.drive: d.free_bytes for d in detect_hardware_profile().disks}

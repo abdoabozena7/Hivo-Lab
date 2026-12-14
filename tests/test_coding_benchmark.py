@@ -338,3 +338,85 @@ async def _read_views():
     return await asyncio.gather(*(_get(f"/api/{name}") for name in (
         "capability-matrix", "orchestration-comparison", "failures", "runtime-qualification",
     )))
+
+
+def test_audit_regressions_complete_cohort_think_high_digest_and_exports(lab, monkeypatch):
+    db = lab / "audit_reg.db"
+    monkeypatch.setattr(server, "list_runs", partial(metrics.list_runs, db_path=db))
+    monkeypatch.setattr(server, "get_run", partial(metrics.get_run, db_path=db))
+
+    # 1. A later partial held-out repeat must NOT displace a complete 20-case dev+held-out qualification cohort
+    full_cases = [metrics.CaseResult(c.id, c.split, "normal_context", 1, True, duration_ms=50.0)
+                  for c in QUALIFICATION_CASES if c.split != "diagnostic"]
+    metrics.save_run(metrics.make_run_record(
+        experiment="qualification",
+        config={"model": "gpt-oss:20b", "provider": "ollama", "num_ctx": 4096, "manifest_hash": "m1",
+                "model_profile": {"reasoning_effort": "low", "extra_options": {}}},
+        case_results=full_cases, run_id="full-20",
+        resources_before=metrics.ResourceSnapshot(), resources_after=metrics.ResourceSnapshot(),
+    ), db)
+    partial_held = [metrics.CaseResult(c.id, c.split, "normal_context", 1, False, duration_ms=40.0)
+                    for c in QUALIFICATION_CASES if c.split == "held_out"]
+    metrics.save_run(metrics.make_run_record(
+        experiment="qualification",
+        config={"model": "gpt-oss:20b", "provider": "ollama", "num_ctx": 4096, "manifest_hash": "m1",
+                "model_profile": {"reasoning_effort": "low", "extra_options": {"use_mmap": True, "num_gpu": 11}}},
+        case_results=partial_held, run_id="partial-10",
+        resources_before=metrics.ResourceSnapshot(), resources_after=metrics.ResourceSnapshot(),
+    ), db)
+    # 1b. A newer same-signature preflight-blocked 2-trial run (0 evaluable, 20 None) must NOT overwrite full-20!
+    blocked_same_sig = [
+        metrics.CaseResult(c.id, c.split, "normal_context", trial, None, duration_ms=None,
+                           missing_reason="resource_exhaustion", extra={"seed": 41 + trial})
+        for trial in (1, 2) for c in QUALIFICATION_CASES if c.split == "held_out"
+    ]
+    metrics.save_run(metrics.make_run_record(
+        experiment="qualification",
+        config={"model": "gpt-oss:20b", "provider": "ollama", "num_ctx": 4096, "manifest_hash": "m1",
+                "model_profile": {"reasoning_effort": "low", "extra_options": {}}},
+        case_results=blocked_same_sig, run_id="same-sig-null-20",
+        resources_before=metrics.ResourceSnapshot(), resources_after=metrics.ResourceSnapshot(),
+    ), db)
+
+    # 2. High-effort [think=high] profile resolves base model profile facts and reports MEASURED tier
+    high_cases = [metrics.CaseResult(c.id, c.split, "normal_context", 1, c.id == "Q01-D1", duration_ms=90.0)
+                  for c in QUALIFICATION_CASES if c.split != "diagnostic"]
+    rec_high = metrics.make_run_record(
+        experiment="qualification",
+        config={"model": "gpt-oss:20b", "provider": "ollama", "num_ctx": 4096, "manifest_hash": "m1",
+                "model_profile": {"reasoning_effort": "high", "extra_options": {"use_mmap": True, "num_gpu": 11}}},
+        case_results=high_cases, run_id="high-20",
+        resources_before=metrics.ResourceSnapshot(), resources_after=metrics.ResourceSnapshot(),
+    )
+    metrics.save_run(rec_high, db)
+
+    # 3. Default-arg export_run_json(record) (used by legacy Exp 1-3 persist=True paths)
+    monkeypatch.setattr(metrics, "RESULTS_DIR", lab)
+    exported_path = metrics.export_run_json(rec_high)
+    assert exported_path == lab / "runs" / "high-20.json" and exported_path.exists()
+
+    # 4. Per-call artifact_digest provenance on executed calls
+    monkeypatch.setattr(harness, "list_ollama_models", lambda _: [{"name": "qwen2.5-coder:7b", "digest": "sha256-digest-7b"}])
+    digest_run = benchmark.run_experiment(
+        model="qwen2.5-coder:7b", case_ids=["CB-A01"], strategies=["single_agent"],
+        persist=False, require_qualification=False, workspace_root=lab,
+        model_fn=lambda cfg, msgs, *, tools: model_response(cfg, '{"success":true}'),
+    )
+    assert digest_run["cases"][0]["model_metrics"]["calls"][0]["artifact_digest"] == "sha256-digest-7b"
+
+    report_path = lab / "rt.json"
+    report_path.write_text(json.dumps({
+        "hardware": {"gpu": {"vram_total_mib": 6144}},
+        "ollama": {"profiles": {"gpt-oss:20b": {"architecture": "MoE", "total_parameters_label": "20.9B", "quantization": "MXFP4"}}},
+        "runtime_matrix": [{"model": "gpt-oss:20b", "runtime": "ollama", "generation_ok": True, "warm_eval_tok_s": 18.0}],
+    }), encoding="utf-8")
+    monkeypatch.setattr(server, "RUNTIME_QUALIFICATION_PATH", report_path)
+
+    matrix, _, _, rt = asyncio.run(_read_views())
+    by_model = {m["model"]: m for m in matrix["models"]}
+    assert by_model["gpt-oss:20b"]["qualification_status"] == "QUALIFIED"
+    assert by_model["gpt-oss:20b"]["normal_summary"]["planned"] == 20
+    deps = {d["model"]: d for d in rt["deployment_summary"]}
+    assert deps["gpt-oss:20b [think=high]"]["evidence_tier"] == "MEASURED"
+    assert deps["gpt-oss:20b [think=high]"]["architecture"] == "MoE"
+    assert deps["gpt-oss:20b [think=high]"]["multistep_practical"] is False

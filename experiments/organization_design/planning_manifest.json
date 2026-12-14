@@ -1,0 +1,1742 @@
+{
+  "experiment": "planning_qualification",
+  "fixtures": {
+    "PQ-D01": {
+      "archetype": "small_complete_contract",
+      "case_id": "PQ-D01",
+      "category": "small_complete_contract",
+      "editable_files": [
+        "captions.py"
+      ],
+      "gold_organization_hash": "388cc49dc8b748040d3d42fcb56db624074a4c157c0364c4daa4bbaa807f4844",
+      "id": "PQ-D01",
+      "public_collection_hash": "731d11ca1ceae9e333ff7851387e57d91f8b8551f457e89de49bd21a3e84490e",
+      "public_test_hash": "61cb84c24c26671022b6a85b8767d8716f494654bd53a3741d46b3ceb9bebdbf",
+      "requirement_ids": {
+        "R1": "Use the short day name for the caption; keep the date unchanged."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "direct"
+        ],
+        "direct_is_gold": true,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 1,
+        "min_nodes": 1,
+        "must_cover_files": [
+          "captions.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "captions.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "captions.py": "b8f622c1c552f9fd8884c8090291b527f5c6e455f65dcb3b32bfeed6a63f5222"
+      },
+      "split": "dev",
+      "task": "Use the short day name for the caption; keep the date unchanged.",
+      "title": "Gallery weekday caption",
+      "workspace_hash": "cd1f95720c7ad7efb16eddc2dd18a4d701b0ff187d8ddacab89dfb22e6254bb6"
+    },
+    "PQ-D02": {
+      "archetype": "ordered_handoffs",
+      "case_id": "PQ-D02",
+      "category": "ordered_handoffs",
+      "editable_files": [
+        "amount.py",
+        "invoice.py"
+      ],
+      "gold_organization_hash": "e26cec7eea5108ff71d26f91ba2a5c0c06e219dfc5b7aa37b66558eee486ad05",
+      "id": "PQ-D02",
+      "public_collection_hash": "9faac399fcb005f9baf0853563d46762fbfcf74f98d4dfceae30d8e662c54915",
+      "public_test_hash": "b4ec3ca13ce847bc9ebf87bc17135d778236c8aafc263e5940c97f68bc385c7b",
+      "requirement_ids": {
+        "R1": "Expose the currency accessor in amount.py.",
+        "R2": "Use the accessor to append the currency in invoice.py."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "sequential_pipeline"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 2,
+        "min_nodes": 2,
+        "must_cover_files": [
+          "amount.py",
+          "invoice.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "amount.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "amount.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "invoice.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "amount.py": "fc43eeb2c67215d83179f613c3b101625b5b2f6a43cdb10226aab604e700c2c6",
+        "invoice.py": "58e503083a8afa60ab3dc39a139f75b8ef810c4153d8e31f80538ef0f63b2bab"
+      },
+      "split": "dev",
+      "task": "Add a currency accessor, then consume it in the invoice writer.",
+      "title": "Invoice item currency",
+      "workspace_hash": "b981fc7f8dece9729bf44aedc6227b81ddbbe6808e0d99aac1faf31bb7035bef"
+    },
+    "PQ-D03": {
+      "archetype": "disjoint_branches",
+      "case_id": "PQ-D03",
+      "category": "disjoint_branches",
+      "editable_files": [
+        "badges.py",
+        "tickets.py",
+        "kiosk.py"
+      ],
+      "gold_organization_hash": "5349e140424c598770f824073575273c7d582ea725b08af902bba4c28e67db5f",
+      "id": "PQ-D03",
+      "public_collection_hash": "2fdd996d9a79fc3d4d45b3362816ed76b1cbad1d5cd29f9b14b751e1f4072a78",
+      "public_test_hash": "7b5b9c1ffef80eabae051d4c5340a9d812eb6eb3d6df61efdd584b47971122d2",
+      "requirement_ids": {
+        "R1": "Map badges to the status constants.",
+        "R2": "Map tickets to the status constants.",
+        "R3": "Call both finished adapters from the kiosk."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "independent_branches"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 3,
+        "min_nodes": 3,
+        "must_cover_files": [
+          "badges.py",
+          "tickets.py",
+          "kiosk.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [
+              "status.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "badges.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "status.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "tickets.py"
+            ]
+          },
+          "R3": {
+            "minimum_matches": 1,
+            "reads": [
+              "badges.py",
+              "tickets.py",
+              "status.py"
+            ],
+            "roles": [
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "kiosk.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "badges.py": "e350e94be98cd3cea2aef6edcdc58ad51be7319e29e88cc91e551751b3f66c51",
+        "kiosk.py": "a42682c76fdd6833c34eb45fcf966e222199d1a8dee4c97dc943e0dd67216181",
+        "status.py": "709530fb7227ce5dd9007ba63f1251680d3b2aca9e1eed21d646bcd49c8a8fff",
+        "tickets.py": "624841387c0223a98c4fded0a48613ad621f0bc8b04f03deb0b876f6b241e311"
+      },
+      "split": "dev",
+      "task": "Map badge and ticket inputs independently to the shared status constants, then combine the two codes in the kiosk response.",
+      "title": "Museum kiosk state adapters",
+      "workspace_hash": "47d1d076f087b814e64b1bd11804fa534bfe36fc6f292f06140eb68a65f7231d"
+    },
+    "PQ-D04": {
+      "archetype": "ambiguous_failure",
+      "case_id": "PQ-D04",
+      "category": "ambiguous_failure",
+      "editable_files": [
+        "dispatch.py"
+      ],
+      "gold_organization_hash": "aed7ebce8655c2f48368b89bc2be64627036a73ce1d80ed554e34a6cd286f542",
+      "id": "PQ-D04",
+      "public_collection_hash": "ab187f798e094230d77a6b261aa06177302fe608b6bc776ab3331a0791686d03",
+      "public_test_hash": "8d365b10137ff608fa60f989b6f1ad2bb982e888e419567992872c418c152039",
+      "requirement_ids": {
+        "R1": "Compare a falsy parser input and presentation loss using the public replay.",
+        "R2": "Fix zero in the dispatcher after checking the evidence."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "hypothesis_investigation"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 2,
+        "min_nodes": 2,
+        "must_cover_files": [
+          "dispatch.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [
+          "investigator"
+        ],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [
+              "dispatch.py",
+              "screen.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "investigator"
+            ],
+            "verification": false,
+            "writes": []
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "screen.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "dispatch.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "dispatch.py": "9ac82afa38808e55f70de69f02ba274703e178438504be3b29c76f66e475e63a",
+        "screen.py": "f5be27d5e1d20d493092ca1dc693160a509b6078d34b18db9651ba385ffb3b72"
+      },
+      "split": "dev",
+      "task": "A van dispatched at minute zero is displayed as unknown. Compare parsing and presentation hypotheses against the public replay; make the correction in dispatch.py.",
+      "title": "Courier departure offset",
+      "workspace_hash": "973f97fdcb2dac378c36d58b9165f53e4976e83ac717029fc3592e005d96b779"
+    },
+    "PQ-D05": {
+      "archetype": "bounded_candidates",
+      "case_id": "PQ-D05",
+      "category": "bounded_candidates",
+      "editable_files": [
+        "legend.py"
+      ],
+      "gold_organization_hash": "f147966a7042f3cbc66ff002def59773a174a9da0ed1c2699411d5ecc9f17d60",
+      "id": "PQ-D05",
+      "public_collection_hash": "3cfefe3e9d471c12073a0a7cc03b34796b890b5850131d1d12d8f2013da3806f",
+      "public_test_hash": "d8a1cf7440c6a1dbf452b8a81717c18cb99050f3e4c683a08af485c8be7d8b6a",
+      "requirement_ids": {
+        "R1": "Put square brackets around the comma-separated legend.",
+        "R2": "Compare both variants with public tests."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "competing_solutions"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "tester_public"
+        ],
+        "max_nodes": 3,
+        "min_nodes": 3,
+        "must_cover_files": [
+          "legend.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [
+          "selector"
+        ],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 2,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "legend.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "legend.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "selector"
+            ],
+            "verification": true,
+            "writes": []
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "legend.py": "6d746ad995fecd3669234ce0cee423312b582aa0e09b742ee46321a9fdcf8641"
+      },
+      "split": "dev",
+      "task": "Try two independent variants of the legend builder; choose the smallest valid passing edit.",
+      "title": "Museum map legend",
+      "workspace_hash": "288384ca12f5b575d5bfbeeda910800fea6e49e3fbf7950eb708091055e76498"
+    },
+    "PQ-D06": {
+      "archetype": "public_green_review",
+      "case_id": "PQ-D06",
+      "category": "public_green_review",
+      "editable_files": [
+        "receipt.py"
+      ],
+      "gold_organization_hash": "0d9ad6f3208339eaa9f82cb50384872b7c221a0a25c117c24f2d53935dad17bc",
+      "id": "PQ-D06",
+      "public_collection_hash": "04e5450e7b094f6809103ca43e20404bce03b459a8f6eb2014fa32ce2f5a1b20",
+      "public_test_hash": "4daf4146a024b41f89c14854269bbbd36c53eebb68488aebac20acc793a55b4c",
+      "requirement_ids": {
+        "R1": "Expose a count alongside the existing subtotal; count all entries, including zero.",
+        "R2": "Check empty and zero counts independently against the public contract and smoke evidence."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "impl_and_review"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 3,
+        "min_nodes": 2,
+        "must_cover_files": [
+          "receipt.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [
+          "reviewer"
+        ],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "receipt.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "receipt.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "reviewer"
+            ],
+            "verification": true,
+            "writes": []
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "receipt.py": "1df7a9d38b667fe04bac539df747a215d9be27a0b9d298ca967dd50c612fee55"
+      },
+      "split": "dev",
+      "task": "Expose a count alongside the existing subtotal; count zero-cost items too. Separately review empty and zero behavior because the smoke test only exercises a positive total.",
+      "title": "Coffee order receipts",
+      "workspace_hash": "916220347b5bd6325c16ac07e971e8a0b1b57a68ff48ec6d7b4cf8c5ba6b81b6"
+    },
+    "PQ-H01": {
+      "archetype": "small_complete_contract",
+      "case_id": "PQ-H01",
+      "category": "small_complete_contract",
+      "editable_files": [
+        "tracks.py"
+      ],
+      "gold_organization_hash": "b9ba75018c18df4f9d812dbd60f069ad2067e5d3ab67a42add233f6f72536165",
+      "id": "PQ-H01",
+      "public_collection_hash": "c3e8d2ee457285700ad77e3408a79500568ddc8320528b25634c3def738378ce",
+      "public_test_hash": "90097fe211117a753e7aa08612a072d4f3729545b5611b917bef6420791bb07e",
+      "requirement_ids": {
+        "R1": "Convert the zero-based track index to a one-based display ordinal."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "direct"
+        ],
+        "direct_is_gold": true,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 1,
+        "min_nodes": 1,
+        "must_cover_files": [
+          "tracks.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "tracks.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "tracks.py": "f7c893b4d1085fc4c8fae897a0cbcc6a3eaeded3d8f820cef97861f57790e21b"
+      },
+      "split": "held_out",
+      "task": "Convert the zero-based track index to a one-based display ordinal.",
+      "title": "Playlist display ordinal",
+      "workspace_hash": "bc7f38ef7d338a08e02897f4e6e63ec618f2c1d7582ae954f88f207a58acde24"
+    },
+    "PQ-H02": {
+      "archetype": "small_complete_contract",
+      "case_id": "PQ-H02",
+      "category": "small_complete_contract",
+      "editable_files": [
+        "markers.py"
+      ],
+      "gold_organization_hash": "8bf0dcb37c096f741067fd5b9762844c51a36a8b280de57cd275d299512b1bd8",
+      "id": "PQ-H02",
+      "public_collection_hash": "12ae804d7ddc9ffc4245de6fe5d40f900a85c03249e94e3144a31fc6d8d0bba7",
+      "public_test_hash": "2395e8eef4567055f500e20eb0fca7bd213362c2e37780c48763c871d978740a",
+      "requirement_ids": {
+        "R1": "Append the literal suffix ' m' to the marker label; retain signed values."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "direct"
+        ],
+        "direct_is_gold": true,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 1,
+        "min_nodes": 1,
+        "must_cover_files": [
+          "markers.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "markers.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "markers.py": "70858a312302b0c4c644b654208f9adadfb0ab48e01bddbffb4602ba93a4c51a"
+      },
+      "split": "held_out",
+      "task": "Append the literal suffix ' m' to the marker label; retain signed values.",
+      "title": "Rink marker suffix",
+      "workspace_hash": "17a20bea79f7adcbac83bd2cf0774c1b01f703359c155628f8cd302ff1f93b15"
+    },
+    "PQ-H03": {
+      "archetype": "ordered_handoffs",
+      "case_id": "PQ-H03",
+      "category": "ordered_handoffs",
+      "editable_files": [
+        "records.py",
+        "stream.py"
+      ],
+      "gold_organization_hash": "2fb6ed11ddc5ed5667753376e2507c82ead718f62b8a80178b2fd9a6cb6b2e1a",
+      "id": "PQ-H03",
+      "public_collection_hash": "c3d3fa785c36fa4f7a4a744ea283e5df6e06cd42b3545feae7f06e428fb43495",
+      "public_test_hash": "8b83e23563681900ca760c10772ab60f656d0bc026d9bf8f1a39fb8430aa5054",
+      "requirement_ids": {
+        "R1": "Expose severity from records with the default 'info'.",
+        "R2": "Use the helper in the stream frame."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "sequential_pipeline"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 2,
+        "min_nodes": 2,
+        "must_cover_files": [
+          "records.py",
+          "stream.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "records.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "records.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "stream.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "records.py": "56606c44aa563f24bf184d54b2da35f9f2d589d94e7ac26bdf12a167d1ed75b1",
+        "stream.py": "d2b6e3374d0fc1f2464845e473c1eb0f0d4c4afa45ead89d463caf4732021a1d"
+      },
+      "split": "held_out",
+      "task": "Add a severity helper to records before wiring it into the stream.",
+      "title": "Event record severity",
+      "workspace_hash": "9ef2e2feea6efeaf74b8c4f6390e59b8e4337a7e1ee807a6552ad64aabc7acb6"
+    },
+    "PQ-H04": {
+      "archetype": "disjoint_branches",
+      "case_id": "PQ-H04",
+      "category": "disjoint_branches",
+      "editable_files": [
+        "soil.py",
+        "shade.py",
+        "station.py"
+      ],
+      "gold_organization_hash": "82868702069b1aeeb8c5113f62715ec7e9c180490ca411fd20c6ff0625f44d11",
+      "id": "PQ-H04",
+      "public_collection_hash": "315f55b5e61241ade074bbeb02e497a07989e8b506f040a19c7dff701be2449e",
+      "public_test_hash": "9bc617a31312c47eb1175140e5e91ee86863db5e92bf1292233baa243f8d5643",
+      "requirement_ids": {
+        "R1": "Map soil humidity to the shared levels.",
+        "R2": "Map shade readout to the shared levels.",
+        "R3": "Combine the two finished adapters into the status frame."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "independent_branches"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 3,
+        "min_nodes": 3,
+        "must_cover_files": [
+          "soil.py",
+          "shade.py",
+          "station.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [
+              "levels.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "soil.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "levels.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "shade.py"
+            ]
+          },
+          "R3": {
+            "minimum_matches": 1,
+            "reads": [
+              "soil.py",
+              "shade.py",
+              "levels.py"
+            ],
+            "roles": [
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "station.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "levels.py": "0782a5a2be9ba1ca88e60f1781917afe72385276e2bc71be3a09d161f1887feb",
+        "shade.py": "6cb198914e512a5805885a09bf8df58e57a87e0e096602633c14bdc97c89e2e6",
+        "soil.py": "552e9fb0582ec2ae0f0004565ed44e371fd1f99db3cd05253fb6ee13f8e508b7",
+        "station.py": "ce898962d97da7fcf0118d3f2bc8dee94032af68f485677eead87c0e93410345"
+      },
+      "split": "held_out",
+      "task": "Implement two disjoint sensor adapters from the shared constants, then integrate both into the greenhouse status frame.",
+      "title": "Greenhouse sensor status",
+      "workspace_hash": "c3cde36e831d4c7d658ac420ddf134d046ebb9eed496915e6e35bffbd20299dd"
+    },
+    "PQ-H05": {
+      "archetype": "ambiguous_failure",
+      "case_id": "PQ-H05",
+      "category": "ambiguous_failure",
+      "editable_files": [
+        "index.py"
+      ],
+      "gold_organization_hash": "3f8f9b09cd0d91f14fb8d46547eb64ca4d89fd1b92d1597498ae9f7d2a13bc10",
+      "id": "PQ-H05",
+      "public_collection_hash": "e9cd58dce2fdd7de277e6399a94631587c8278fc28492552a30b4a4c8beee0a1",
+      "public_test_hash": "61987aede815e8fbf3f8519b550fb2bd838166354290bbca31d3128588809ea5",
+      "requirement_ids": {
+        "R1": "Contrast an index lookup loss with renderer loss using the source and replay.",
+        "R2": "Make shelf zero behave like other registered shelf numbers."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "hypothesis_investigation"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 2,
+        "min_nodes": 2,
+        "must_cover_files": [
+          "index.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [
+          "investigator"
+        ],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [
+              "index.py",
+              "search.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "investigator"
+            ],
+            "verification": false,
+            "writes": []
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "search.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "index.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "index.py": "c193a02279edab7bae2d4f49ac6deee73b22b5c17de1d97acc7c74714e606fb3",
+        "search.py": "e41412b1ff44544f93a89f9263de184f9b9f76aca04e5a9a948f440ad65f460f"
+      },
+      "split": "held_out",
+      "task": "Shelf zero appears absent in search. Compare loss during indexing and result formatting before changing only index.py.",
+      "title": "Library shelf index",
+      "workspace_hash": "e48a9aa612077e10f6fe72d7a4d63518e1145308d4d9f3d4ac00c1313b4a421e"
+    },
+    "PQ-H06": {
+      "archetype": "bounded_candidates",
+      "case_id": "PQ-H06",
+      "category": "bounded_candidates",
+      "editable_files": [
+        "labels.py"
+      ],
+      "gold_organization_hash": "6d111e76c72d92df894b5a96478f25ef89eb10b11d5715145d42edf8c23e289b",
+      "id": "PQ-H06",
+      "public_collection_hash": "1b01a5f3f699feca148799539e6f4dcffe539ccd0253c9048836ea35f6ad84d7",
+      "public_test_hash": "eb806c5abb1861b47f4ecc85cdceb1eab311d0e21dba3fce3e9deb78de464e53",
+      "requirement_ids": {
+        "R1": "Use ' / ' between label components without adding an outer separator.",
+        "R2": "Apply the public, AST and diff-size checks to both candidates."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "competing_solutions"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "tester_public"
+        ],
+        "max_nodes": 3,
+        "min_nodes": 3,
+        "must_cover_files": [
+          "labels.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [
+          "selector"
+        ],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 2,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": [
+              "labels.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "labels.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "selector"
+            ],
+            "verification": true,
+            "writes": []
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "labels.py": "255deedaf2402f42bbd0e3401313aa787361ae24065860e29290465e0a402d5c"
+      },
+      "split": "held_out",
+      "task": "Compare two isolated small fixes and select the smallest passing AST-valid patch.",
+      "title": "Accessibility label separator",
+      "workspace_hash": "dfcaa223e8b458ddccdac5aa82c91c5d8d18c5bb25843e33e239d2c5e2b00ef8"
+    },
+    "PQ-H07": {
+      "archetype": "public_green_review",
+      "case_id": "PQ-H07",
+      "category": "public_green_review",
+      "editable_files": [
+        "hours.py"
+      ],
+      "gold_organization_hash": "28ef64626dccd3625f1e5db037081bdd2bb6700fd529d65bccbedc9d748a7ec8",
+      "id": "PQ-H07",
+      "public_collection_hash": "b72111bd26bf6685a733328b6886a4b1fc6b11325f451553ace26b7557a15c5b",
+      "public_test_hash": "c4027c0f2b838b29a1fdbcb8a46542412d1415a0a4af7564563f66856de17862",
+      "requirement_ids": {
+        "R1": "Distinguish empty text from an omitted sign.",
+        "R2": "Independently inspect the explicit-empty and default cases."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "impl_and_review"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 3,
+        "min_nodes": 2,
+        "must_cover_files": [
+          "hours.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [
+          "reviewer"
+        ],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "hours.py"
+            ]
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "hours.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "reviewer"
+            ],
+            "verification": true,
+            "writes": []
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "hours.py": "5c05dcb9ca187327959f5ebc6271f6df1204077423ba03fc27b3f342151e89c7"
+      },
+      "split": "held_out",
+      "task": "Use an empty string to intentionally suppress the sign; only None means use the default. Review separately because normal open hours already pass the smoke test.",
+      "title": "Museum closure sign",
+      "workspace_hash": "af1fbaccff6a1ae8d3e9996ecf569ab74d7d3c1b57a30a7fd38c7ce4133e2ee7"
+    },
+    "PQ-H08": {
+      "archetype": "prototype_gate",
+      "case_id": "PQ-H08",
+      "category": "prototype_gate",
+      "editable_files": [
+        "recorder.py"
+      ],
+      "gold_organization_hash": "04d69a5035d86c1d8bb3415c3d63aa408b7234506715df72a98a51b78359c51c",
+      "id": "PQ-H08",
+      "public_collection_hash": "d70f1a8ed2986f45eac6eb322288072bf412afde5157160a11f85fda5fa111af",
+      "public_test_hash": "92989e7626b7043010114153fe387a7240edf24a66094112e4e5d7d90df4621d",
+      "requirement_ids": {
+        "R1": "Qualify the byte-length/header contract on the existing frame and ASCII/UTF-8 examples.",
+        "R2": "Use the qualified frame contract when appending entries and preserve existing record order."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "prototype_and_qualification"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 2,
+        "min_nodes": 2,
+        "must_cover_files": [
+          "recorder.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [
+              "frame.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": false,
+            "writes": []
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "frame.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "recorder.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "frame.py": "b0625ccdb510938fa14e7c82e746f6ca96dc2da9230679ce1bb05756f4b7164d",
+        "recorder.py": "cb11f2ff8b865d5e761972522ec7b93c0cf7f094be6fafbf20a5ed939a79169c"
+      },
+      "split": "held_out",
+      "task": "Validate the byte-length/header contract before expanding the recorder to produce those frames. Payloads are bytes, not character counts; preserve order.",
+      "title": "Recording wire frames",
+      "workspace_hash": "59f5385cdfe738e446ad9b9013c8476300aeda11d18af90bd37089ffe5b051b2"
+    },
+    "PQ-H09": {
+      "archetype": "failure_contingent_restructuring",
+      "case_id": "PQ-H09",
+      "category": "failure_contingent_restructuring",
+      "editable_files": [
+        "recordings.py"
+      ],
+      "gold_organization_hash": "b18e94bd3ef50db6b46ee7cbca8eaa6ef2640b40b92a8f1b7f6a1e272dade324",
+      "id": "PQ-H09",
+      "public_collection_hash": "3ca2b0d60c1b794b8f264235b6742bb8e280d1bd90cc82dadf3791a4bbddf5cf",
+      "public_test_hash": "3747d1e3920d0ee953b2a4ceff0b7271498067ae7aad085531d343bf92de3eca",
+      "requirement_ids": {
+        "R1": "Apply the small rollback change and validate the existing recovery replay."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "bounded_adaptive_repair"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "investigator",
+          "reviewer",
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 1,
+        "min_nodes": 1,
+        "must_cover_files": [
+          "recordings.py"
+        ],
+        "required_patterns": [],
+        "required_roles": [],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "recordings.py"
+            ]
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "recordings.py": "6fe5e91e2bbc99b376c338fff955d7d48c184371048925b91adefe442abde1c4"
+      },
+      "split": "held_out",
+      "task": "Preserve the previous recording on a failed commit. Try one scoped fix first; redesign only if the public recovery replay still fails. Do not spend a second plan on the healthy path.",
+      "title": "Rollback with a costly retry",
+      "workspace_hash": "794a9dad3dec053842fe77aed95d86359615e039413342227834e47dd4219a16"
+    },
+    "PQ-H10": {
+      "archetype": "coupled_hybrid",
+      "case_id": "PQ-H10",
+      "category": "coupled_hybrid",
+      "editable_files": [
+        "radio.py"
+      ],
+      "gold_organization_hash": "e38e25a810864bb1125a47e50603931da0fdca829c83a44a06de6bc13ae9bcb3",
+      "id": "PQ-H10",
+      "public_collection_hash": "5324855d65b018e4c95c5434956d8138251d34517e2e8b8b9d5f3f933e05e382",
+      "public_test_hash": "1f86d41c47edcf2290e7cdcd33316b551a62f3cde08b8d9e67156666bc2b4f80",
+      "requirement_ids": {
+        "R1": "Determine whether reset loss occurs in decoding or caller caching.",
+        "R2": "Reset the sequence base without changing the increment or caller contract.",
+        "R3": "Independently check the interface at both ends and compare with the public replay."
+      },
+      "rubric": {
+        "acceptable_patterns": [
+          "hypothesis_investigation",
+          "impl_and_review"
+        ],
+        "direct_is_gold": false,
+        "forbid_roles": [
+          "selector",
+          "tester_public"
+        ],
+        "max_nodes": 3,
+        "min_nodes": 3,
+        "must_cover_files": [
+          "radio.py"
+        ],
+        "required_patterns": [
+          "hypothesis_investigation",
+          "impl_and_review"
+        ],
+        "required_roles": [
+          "investigator",
+          "reviewer"
+        ],
+        "requirement_scopes": {
+          "R1": {
+            "minimum_matches": 1,
+            "reads": [
+              "radio.py",
+              "display.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "investigator"
+            ],
+            "verification": false,
+            "writes": []
+          },
+          "R2": {
+            "minimum_matches": 1,
+            "reads": [
+              "display.py"
+            ],
+            "roles": [
+              "worker",
+              "implementer",
+              "integrator"
+            ],
+            "verification": true,
+            "writes": [
+              "radio.py"
+            ]
+          },
+          "R3": {
+            "minimum_matches": 1,
+            "reads": [
+              "radio.py",
+              "display.py",
+              "test_public.py"
+            ],
+            "roles": [
+              "reviewer"
+            ],
+            "verification": true,
+            "writes": []
+          }
+        },
+        "stage_floors": {
+          "implementer": [
+            650,
+            2
+          ],
+          "integrator": [
+            550,
+            2
+          ],
+          "investigator": [
+            450,
+            1
+          ],
+          "reviewer": [
+            450,
+            1
+          ],
+          "selector": [
+            150,
+            1
+          ],
+          "tester_public": [
+            150,
+            1
+          ],
+          "worker": [
+            650,
+            2
+          ]
+        }
+      },
+      "source_hashes": {
+        "display.py": "5fd958ca08891d8bdec290095ba255ca8e6b790f6577862cf97e9001212d50c6",
+        "radio.py": "a83700d961368b568d0557d2efe0709b0e26e006f196e86e9c4b01b692827f34"
+      },
+      "split": "held_out",
+      "task": "After a reconnect the caller displays the previous sequence base. Investigate both decoding and caller caching, patch the decoder, then independently review the handoff contract.",
+      "title": "Telemetry radio reconnect",
+      "workspace_hash": "b9af62f535e55a2b785f87fc0280d1334d2e28e4334f51439bffcfd1665dc2e8"
+    }
+  },
+  "manifest_hash": "895a94787cf0c44354f761757d0fb55c0bb68cc522d102ce7506e113cadbb0a6",
+  "protocol": {
+    "default_temperature": 0.0,
+    "execution_budget": {
+      "requests": 24,
+      "tokens": 14000
+    },
+    "gpt_oss_num_ctx": 8192,
+    "harness": "v2",
+    "held_out_qualification_thresholds": {
+      "executable_valid": 0.8,
+      "maximum_unnecessary_coordination": 0.2,
+      "minimum_scorable_coverage": 0.8,
+      "semantic_adequacy": 0.7,
+      "syntax_valid": 0.9
+    },
+    "legacy_tools": {
+      "gpt_oss": {
+        "adapter": "native",
+        "min_max_tokens": 1024,
+        "think": "low"
+      },
+      "qwen_num_gpu": {
+        "qwen2.5-coder:1.5b": 99,
+        "qwen2.5-coder:14b": 30,
+        "qwen2.5-coder:3b": 99,
+        "qwen2.5-coder:7b": 99
+      },
+      "schedule_seed": 20261212,
+      "system_template_hash": "b827ec3a0b7bf4647e52e04d7217a5ab759602229eab733a141f532b1542b960",
+      "task_template_hash": "f5a8dbdb8be5f1a2d93dc311f1cac35144d7ae009a854428891b76c9b9bfe7f6",
+      "tool_protocol": "one-strict-envelope-v1",
+      "tool_schema_hash": "17fdfdf1b51d386cf4a063f7b5694ae680dfc35836d1d946d24bf665f6ab908c"
+    },
+    "planning_budgets": {
+      "extended_budget_high": {
+        "max_requests": 1,
+        "max_tools": 0,
+        "per_call_tokens": 2048,
+        "seconds": 240,
+        "tokens": 4096,
+        "verification_reserve_seconds": 0
+      },
+      "extended_budget_low": {
+        "max_requests": 1,
+        "max_tools": 0,
+        "per_call_tokens": 2048,
+        "seconds": 240,
+        "tokens": 4096,
+        "verification_reserve_seconds": 0
+      },
+      "matched_budget_high": {
+        "max_requests": 1,
+        "max_tools": 0,
+        "per_call_tokens": 1024,
+        "seconds": 120,
+        "tokens": 2048,
+        "verification_reserve_seconds": 0
+      },
+      "matched_budget_low": {
+        "max_requests": 1,
+        "max_tools": 0,
+        "per_call_tokens": 1024,
+        "seconds": 120,
+        "tokens": 2048,
+        "verification_reserve_seconds": 0
+      }
+    },
+    "profiles": [
+      "gpt-oss:20b",
+      "qwen2.5-coder:14b",
+      "qwen2.5-coder:7b"
+    ],
+    "role_template_sha256": "5ad66b073e4408e58a231dcbf8ed9784bf06ec7599cc0073ad0242b14e0623b8",
+    "schedule_seed": 20261212,
+    "schema_sha256": "c1415a72d6ee7671131764d16f98fa0fffd1940532a4b5b602df3e8993fa0408",
+    "seeds": [
+      42,
+      43
+    ],
+    "source_sha256": {
+      "cases.py": "2cc5b4d7e1b22e253ef57894f024feba0b4486b9dcf3bcabaf902d3ea285416b",
+      "engine.py": "6c8e2b3b98cac687d11c166c3b7238e3a5ace988f38161f474af1e5a47ff4ab5",
+      "experiment.py": "990f80f2957602268386640d4ebef3255e356625cb708010c10e85fbc4b9d437",
+      "schema.py": "526c5f571d8c0cebd5ea970d434e9127bf9b47293b9b228b95ca1369eed5a1f6"
+    },
+    "strategies": [
+      "matched_budget_low",
+      "matched_budget_high",
+      "extended_budget_low",
+      "extended_budget_high"
+    ],
+    "worker_reasoning_effort": "low_if_supported"
+  },
+  "version": "1.0"
+}

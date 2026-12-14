@@ -266,3 +266,18 @@ The llama.cpp sweep rows pre-date the replay (`transport_replay_ok` is `null` th
 6. Admit a configuration only when `generation_ok`, `transport_replay_ok` (for its pinned protocol) and `unload_confirmed` are true; use `model_tool_smoke_ok` per protocol to choose the protocol. A response with an `error` field is a failure even at HTTP 200.
 7. Sustained decode runs at 84–87 °C with the driver reporting thermal slowdown and a power cap; quote speeds from warm runs of at least a minute (decode drifted −1.6% over 5 minutes) and re-check prompt-processing speed under load (not measured).
 8. Do not use AirLLM for the main research.
+
+## 9. Phase 8 Empirical Memory Findings & Hardware-Agnostic Sequential Placement Engine
+
+### 9.1 Windows Pagefile Expansion vs `use_mmap=True` on `gpt-oss:20b` (MEASURED)
+
+During sustained 84-case execution of `gpt-oss:20b` under Ollama's default Windows CUDA settings (`use_mmap` disabled), private commit memory expanded `C:\pagefile.sys` to **29,236 MiB (`PeakUsage = 11,793 MiB`)**, temporarily pushing `C:` free space below 20 GiB (`run_id=d1c5e4bcf93f`) until `keep_alive=0` released the model and restored `C:` to **27.17–28.26 GiB**.
+
+Passing `options={"use_mmap": True, "num_gpu": 10..11}` on the exact same installed GGUF blob reduced Ollama's `/api/ps` resident footprint from **13.8 GB** to **6.41–6.86 GiB** (`5.29–5.74 GiB` in dedicated VRAM + `1.12 GiB` file-backed RAM), stabilized `C:` free space at **27.16–28.26 GiB** across >4 hours of multi-turn runs (`42113d8887d0`, `2177526d8f14`, `e5f3a542f689`, `a4150b1cc40d`), and sustained **16.8–18.6 tok/s** even with `think="high"`.
+
+### 9.2 Hardware-Agnostic Dynamic Sequential Placement & Time Estimator (`core/runtime.py`)
+
+Instead of relying on static per-laptop constants, Hivo Lab implements a general pre-execution calculator and runtime coordinator (`compute_model_placement_plan`, `plan_model_execution`, `plan_experiment_execution`, and `SequentialOllamaCoordinator`):
+1. **Live Hardware & Model Geometry Inspection**: Queries live GPU VRAM, CPU RAM, and `/api/show` GGUF metadata (`block_count`, `attention.head_count_kv`, `key_length`, `value_length`, `Dense` vs `MoE` `expert_used_count/expert_count`, and `file_size_bytes`).
+2. **Exact KV Cache & Safe `num_gpu` Partitioning**: Subtracts exact FP16 KV cache bytes at `num_ctx`, non-Ollama desktop VRAM, and compute buffers while reclaiming VRAM held by idle Ollama models (`reclaimable_ollama_vram_mib`) to select the highest `num_gpu` that fits without WDDM shared-memory spill.
+3. **File-Backed `use_mmap=True` & Sequential Eviction**: Automatically enables `use_mmap=True` and evicts competing Ollama models via `/api/ps` (`keep_alive=0`) before switching models so any user-installed Ollama model runs sequentially (`full_gpu`, `hybrid_gpu_cpu`, `hybrid_moe_mmap`, or `mmap_layer_streaming`) without OOM rejections, exposing live pre-run tok/s and duration estimates via `python -m core.runtime plan` and `GET /api/execution-plan`.
