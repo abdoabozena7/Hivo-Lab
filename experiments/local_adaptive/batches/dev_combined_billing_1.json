@@ -1,0 +1,17 @@
+{
+  "id": "dev_combined_billing_1",
+  "items": [
+    {
+      "label": "replayA10_BILLING_w3f4s2",
+      "args": ["replay-plan", "--from-probe", "A10_v2_high_DEV-BILLING_s42", "--task", "DEV-BILLING",
+               "--run-id", "exp8_dev_replayA10_BILLING_q7b_w3f4s2_r1", "--max-replans", "0",
+               "--feedback", "f4", "--done-check", "scoped", "--spec-review", "s2"]
+    },
+    {
+      "label": "e2e_BILLING_high_q7b_1",
+      "args": ["run", "--task", "DEV-BILLING", "--arm", "adaptive", "--effort", "high",
+               "--run-id", "exp8_dev_e2e_BILLING_high_q7b_r1", "--max-replans", "2",
+               "--feedback", "f4", "--done-check", "scoped", "--spec-review", "s2"]
+    }
+  ]
+}

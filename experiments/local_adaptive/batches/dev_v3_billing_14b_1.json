@@ -1,0 +1,13 @@
+{
+  "id": "dev_v3_billing_14b_1",
+  "continue_on_error": true,
+  "items": [
+    {
+      "label": "replayA13_BILLING_q14b",
+      "args": ["replay-plan", "--from-probe", "A13_v3_high_DEV-BILLING_s42", "--task", "DEV-BILLING",
+               "--run-id", "exp8_dev_replayA13_BILLING_q14b_r1", "--max-replans", "0", "--worker", "qwen2.5-coder:14b",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped", "--stagnation-limit", "3",
+               "--stagnation-revisits", "on", "--stagnation-outcome-revisits", "on"]
+    }
+  ]
+}

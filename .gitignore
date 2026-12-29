@@ -7,5 +7,14 @@ ui/dist/
 ui/node_modules/
 results/*.db
 results/runs/*.json
+results/adaptive_prompting/*.db
+results/adaptive_prompting/*.db-*
+results/adaptive_prompting/raw/
+results/adaptive_prompting/package*/
+results/local_adaptive/*.db
+results/local_adaptive/*.db-*
+results/local_adaptive/residency_owned.json
+results/local_adaptive/raw/
+results/local_adaptive/package*/
 .DS_Store
 Thumbs.db

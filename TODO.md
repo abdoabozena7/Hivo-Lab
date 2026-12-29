@@ -339,3 +339,167 @@ No task is marked `DONE` until real execution evidence passes its acceptance cri
   - Independent Auditor (`agent_h_independent_auditor`, `gpt-6.2-sol`) verified **45/45** SQLite-to-JSON mirrors, **1,105/1,105** checkpoints, **4/4** frozen SHA-256 manifests (`qualification`, `coding_benchmark`, `planning_manifest`, `organization_design`), **0** hidden-test or credential leaks across **723** model requests / **340** tool calls / **126** handoffs, **2,299/2,299** live `/api/organization-design` SQLite assertions, headless Edge desktop (`1280×800`) & mobile (`390×844`) journeys across all 9 tabs (`0` overflow, `0` console/network errors), clean-workspace reproduction (`persist=False`), and full remediation closure (`R1–R3`), recording **Gate 9 Sign-Off** for the recorded `seed=42` results and rebuilt UI in `EXP6_INDEPENDENT_AUDIT_REPORT.md`.
   - Complete repository test suite: **322 passed, 0 failed** (`pytest -v`), and clean frontend production build (`cd ui && npm run build`, `0` errors, `0` warnings).
 - **Status**: `DONE` (PASS)
+
+---
+
+# Phase IV Research Extension — Experiment 7: Adaptive Prompt Generation & Reasoning-Budget Diagnostics
+
+## Gate 25 (Exp 7 Gate 0) — Preflight, Runtime Inventory & Evaluated-Agent Isolation
+- **Problem**: Reproduce the "planner writes one tailored prompt → multi-agent coding agent" workflow on real runtimes without leaking the lab checkout, scoring code, hidden tests or host customizations into evaluated sessions.
+- **Verification Evidence**:
+  - Start state recorded (`ecc71fc095d0`, branch `main`). Runtimes inventoried: Ollama 0.40.22 (`gpt-oss:20b` `f38aa0c53da5`) and `codex-cli 0.169.0` (`openai/gpt-6.2-sol`). The `copilot` CLI was not used because the account forces "auto" model routing.
+  - The isolation probe caught `codex` inheriting the host `harrtest` skill. Before any scored run, this was fixed with a per-trial `CODEX_HOME` disabling all skills, rules, plugins, apps and web search. Frontier sessions run in per-trial directories under `D:\projects\Ai\_hivo_exp7_sandbox`, a sibling of the checkout, with a scrubbed environment. **Audit correction:** the Frontier executor used `-s danger-full-access`, and its command traces were not retained, so non-access to the checkout is unverifiable for the scored sessions. A post-hoc 6-session probe found 0 out-of-sandbox access. Local workspaces were inside the checkout, behind path-confined tools (protocol §6 L3).
+- **Status**: `DONE` (PASS)
+
+## Gate 26 (Exp 7 Gate 1) — Harness, Fixtures, Tests & Protocol Freeze
+- **Problem**: Build arms A–E for two never-pooled profiles, 15 fresh fixtures (3 dev + 12 held-out across 4 categories) with sealed hidden tests, the Study 2 diagnostics, and the paired analysis/packaging engine; freeze before any held-out cell.
+- **Verification Evidence**:
+  - `experiments/adaptive_prompting/` plus 4 test modules (69 tests). The dev pilots (`exp7_pilot_local_v1`, `exp7_pilot_frontier_v1`) showed agent-written test edits being scored as scope violations. A symmetric evaluator fix (protected sources, frozen public and hidden tests) was applied before any held-out cell.
+  - `experiments/adaptive_prompting/manifest.json` frozen (`7c0ec805d79f294bc1155092c29f16dcce226b1e0e4f0c6e11c393bbef491bb0`), with the capacity-scaled schedule sealed in `EXPERIMENT_7_PROTOCOL.md` §5.
+- **Status**: `DONE` (PASS)
+
+## Gate 27 (Exp 7 Gate 2) — Study 2: Reasoning Effort × Format × Cap × Deadline
+- **Problem**: Determine why `gpt-oss:20b` high effort produced 0 plans in Experiment 6.
+- **Verification Evidence**:
+  - Experiment 6 traces re-verified: `68e98a1ec45c` 13 length stops + 11 planning timeouts; `27c6b7540b0c` 6/6 length; `fe714ea29dbf` 32/32 length.
+  - `exp7_study2_main` (54 cells) plus deadline-relaxed supplements (`exp7_study2_high_relaxed_deadline`, 4 cells @ 1,500 s; `exp7_study2_high_maxctx_probe`, 2 cells @ 12,288 tokens / 2,100 s): high effort **0/24 visible** at T = 0, with every relaxed cell ending by `length`; medium 4/4 visible at cap 8,192; low 100% visible. Blinded review judged 20/28 non-empty plans useful.
+  - Exploratory T = 1.0 probe (outside protocol): 1/3 high-effort cells produced a complete 6/6 plan (AP-D03 NL, 7,806 tokens, 838 s).
+  - Disclosed deviation: the main sweep skipped calibration because of a CLI wiring defect, fixed after collection as amendment M1 (protocol §6) with a regression test.
+- **Status**: `DONE` (PASS, deviation disclosed)
+
+## Gate 28 (Exp 7 Gate 3) — Study 1: Held-Out Paired Evaluation (Frontier & Local)
+- **Problem**: Does the task-only tailored prompt (C) beat the raw task (A) and a strong static prompt (B)?
+- **Verification Evidence**:
+  - Frontier (`exp7_s1_frontier_heldout_r1` 60 + `exp7_s1_frontier_heldout_abc_r2` 36 cells; `total_matched` 24 cells recorded `unavailable`): A 24/24, B 23/24, C 24/24, D 11/12, E 10/12. C vs A +0.00 pp [0.00, 0.00]; C vs B +4.17 pp [0.00, +12.50]; C slower than A by 38.5 s; 73.3 vs 41.1 successful tasks/hour.
+  - Local (`exp7_s1_local_heldout_s42` 60 + `exp7_s1_local_heldout_total_s42` 24 + `exp7_s1_local_heldout_abc_s43` 12 cells): A 6/16, B 3/16, C 4/16, D 2/12, E 2/12. C vs A −12.50 pp [−45.83, +20.83]; C vs B +12.50 pp [−8.33, +37.50].
+  - Frozen decision rules: `inconclusive_mixed` correctness, `no_speed_improvement`, supervision tied (0 help requests and 0 interventions in 192 scored cells). Handoffs byte-exact in every C/D cell that produced a prompt, with 0 lost requirements. Strict-JSON arm E still failed admission in 2/12 cells per profile.
+- **Status**: `DONE` (PASS)
+
+## Gate 29 (Exp 7 Gate 4) — Evidence Package, Report, Regression & Independent Audit
+- **Problem**: Deliver the sanitized evidence package, `EXPERIMENT_7_REPORT.md`, an independent `EXPERIMENT_7_AUDIT.md`, and regression evidence.
+- **Verification Evidence**:
+  - Confirmatory package `results/adaptive_prompting/package/` (744 files, 246 Study 1 trials, 60 Study 2 cells, 0 sanitization violations under `--strict`, `SHA256SUMS.txt` verified 743/743; rebuilt after amendment M2, `SHA256SUMS.txt` = `542e4aa5…18ba`) and `results/adaptive_prompting/package_exploratory/` (3 cells).
+  - `.venv\Scripts\python.exe -m pytest -p no:cacheprovider -q`: **392 passed** (pre-amendment full run). Final run after amendments, with the DB-writing live-server test deselected: **392 passed, 1 deselected**. `cd ui; npm run build`: success.
+  - Independent audit (`EXPERIMENT_7_AUDIT.md`): every headline number recomputed exactly (43 findings). The initial verdict was **SIGNED OFF WITH CORRECTIONS**, with 2 major findings: preserved records written by the pre-existing `tests/test_server.py` live test (remediated by removing the 2 artifact runs and restoring 46/46), and isolation weaker than stated (`danger-full-access`, untraced, disclosed as protocol L3 plus a post-hoc probe). There were also 8 minor findings (all corrected). Remediation closure: **SIGNED OFF**. The remaining minor finding N1 (mislabeled undelivered prompts) was fixed as amendment M2 with a regression test.
+- **Status**: `DONE` (PASS — independent audit signed off after remediation)
+
+---
+
+# Phase IV Research Extension — Experiment 8: Local GPT-OSS High Planning → Sequential Local Qwen Workers
+
+## Gate 30 (Exp 8 Gate 0) — Preflight, Experiment 7 Failure Diagnosis & Hidden-Override Inventory
+- **Problem**: Find why Experiment 7's local planner → executor path never produced working multi-agent code, and why High effort never answered, before building anything new.
+- **Verification Evidence**:
+  - **Start state recorded (J0):** HEAD `ecc71fc095d0`, Ollama 0.40.22, RTX 3060 Laptop 6 GiB, 15.25 GiB RAM, and model tags with digests. The `gpt-oss:20b` template renders `Reasoning: high` only when `think: "high"` is sent.
+  - **Hidden overrides in the inherited stack catalogued (J1):**
+    - `ModelConfig` defaults: temperature 0, 512 tokens, 4,096 context, 120 s;
+    - whole-call deadlines re-budgeted on every read;
+    - designer and worker token caps and clamps;
+    - residency that evicts every other model.
+
+    Experiment 8 uses none of these paths for model calls.
+  - **First broken step of Experiment 7 AP-H08 arm C isolated (J2):**
+    - the planner and the executor shared one profile;
+    - dispatch depended on the executor calling `delegate_agent` on its own;
+    - a cumulative 16k-token ledger counted re-sent input, so the child's per-call cap fell to 45 tokens. Every edit was truncated, and 0 files changed.
+  - **High failure mechanism isolated (J9):** at temperature 0, High loops in its reasoning (compression 0.036, 97 % repeated lines, `length`, 0 visible characters). At temperature 1.0 the same input answers in 3.5–5.3k tokens (4/4 probes).
+- **Status**: `DONE` (PASS)
+
+## Gate 31 (Exp 8 Gate 1) — Local-Only Harness: Separate Roles, Host Dispatch, Sequential Residency & Sealed Evaluation
+- **Problem**: Build a local-only pipeline that meets four requirements:
+  - planner and workers stay separate identities all the way down to the request;
+  - the host dispatches every parsed assignment to a fresh worker session;
+  - only one model is resident at a time;
+  - a sealed evaluator scores the result.
+- **Verification Evidence**:
+  - **`experiments/local_adaptive/` (J8, J10, J16–J20, J34–J41):**
+    - transport that refuses non-loopback endpoints and cloud tags;
+    - residency that unloads only Hivo-owned models;
+    - a tolerant plan reader;
+    - a text-protocol worker (READ / WRITE / RUN_TESTS / DONE);
+    - an orchestrator with resume, replans, plan-derived write scopes and a team-test gate;
+    - a sealed evaluator with frozen public and hidden tests;
+    - a check bench, a batch runner and freeze records.
+  - **Fixtures:** four development fixtures (DEV-IMPORT, DEV-BILLING, DEV-DEBUG, DEV-CONTROL), whose references pass and baselines fail. Three sealed held-out sets were authored by independent agents: `fixtures_heldout.py` (`248bfac9…`), `fixtures_heldout2.py` (`2aed35e7…`) and `fixtures_heldout3.py` (`0e008e39…`).
+  - **Tests:** the Exp 8 suite has **320 passing tests** (J60; re-run by the closure audit), using fakes and temporary storage only.
+- **Status**: `DONE` (PASS)
+
+## Gate 32 (Exp 8 Gate 2) — Tracks A/B: High Plans Drive Qwen Workers; Combined Development Success
+- **Problem**: Make local `gpt-oss:20b` High return useful task-specific plans, and make those plans drive sequential Qwen worker sessions to a sealed pass.
+- **Verification Evidence**:
+  - **Track A:**
+    - the cited probes at temperature 1.0 with prompts v1–v3 answered 11/11;
+    - before the candidate-2 confirmation, 24 of 27 High plan and replan calls answered. The 3 failures hit candidate 1's 16,384-token cap;
+    - prompt v4 (plan plus test code in one call) failed 0/2 (J6–J26).
+  - **Track B (J11–J27):** changes made:
+    - host write scopes from the plan's own "Files you may change" line;
+    - focused test feedback (f4);
+    - a scoped done-check;
+    - a stagnation guard with content and outcome revisits.
+
+    Results:
+    - every Qwen 2.5-Coder 7B multi-worker run failed the sealed tests, with 3–9 hidden failures;
+    - the 14B replay of the same plan reached 23/24.
+  - **Combined success `exp8_dev_e2e_BILLING_high_q14b_ck2_r1` (J28, report §5):** fresh High v3 plan (9,630 tokens) → medium k2 check writer → 5 Qwen 14B sessions, 4 of them substantive → public 5/5, planner checks 30/30, **sealed hidden 24/24**. The independent audit reproduced the sealed pass.
+- **Status**: `DONE` (PASS)
+
+## Gate 33 (Exp 8 Gate 3) — Frozen Candidates, Held-Out Confirmation & Local Comparisons (Track C)
+- **Problem**: Freeze the working configuration, evaluate it on fresh tasks the prompt authors never tuned on (with repeats and a control), and compare only local models (direct, generic team, adaptive; planner effort; worker size; free delegation; replanning).
+- **Verification Evidence**:
+  - **Candidate 1** (`FROZEN_CANDIDATE.json`): **1/5** sealed passes on the first held-out set (the control).
+    - Three High calls hit the 16,384-token cap.
+    - One CUDA out-of-memory error occurred (J29–J33).
+  - **Candidate 2** (`FROZEN_CANDIDATE_2.json` `16988286…`), developed on HO-A..D (J34–J41):
+    - fitted output budget;
+    - no planner checks;
+    - team-test gate;
+    - shared unowned files;
+    - runtime retries;
+    - sampling escalation with top_p.
+  - **Candidate 2 first attempts on fresh tasks** (J43–J48, report §6.2): adaptive **3/5** scored passes (HO-R1, HO2-C, HO2-CONTROL), direct 14B 3/6.
+    - HO2-A and HO2-B ended `planner_failed`: a High replan reached its fitted budget without an answer.
+    - HO-CONTROL s43 crossed the worker transport ceiling twice and was not scored.
+    - The repeats were deferred (`deferred_by_researcher`, J45), and HO2-A and HO2-B became development tasks (J47).
+  - **Candidate 3** (`FROZEN_CANDIDATE_3.json` `3d9a51a4…`), developed on HO2-A, HO2-B and the replan bench (J49–J60):
+    - 49,152-token planner context with the fitted budget;
+    - one resample of an over-budget or empty plan or replan;
+    - host-sized transport ceilings;
+    - plan-reader fixes.
+
+    Host-enforced test writing (t1) was rejected (J60).
+  - **Candidate 3 first attempts on the third sealed set** (J61–J64, report §6.3): adaptive **1/4** (HO3-C), direct 0/4; hidden tests adaptive 62/79, direct 52/79.
+    - All 8 plan and replan steps answered in 9 High calls, one through the resample.
+    - The HO3-C pass applied fix lines written in the High plan's code blocks, with one substantive session (audit B2). Without it, the adaptive result is 0/4.
+  - **Candidate 3 repeats** (seed 43, J67–J70): adaptive **0/4**; hidden tests 60/79. Over both rounds candidate 3 passed 1 of 8 runs, and 0 of 8 without the planner-written fix. All 17 plan and replan steps answered, three through the resample.
+  - **Track C** (`trackc_c3_1`, 25/25 items, finished 12-25; J71–J78, report §7), DEV-BILLING hidden tests with 14B workers: direct 15/24, generic team 8/24, adaptive Low 21/24, Medium 22/24, High 22/24.
+    - Workers were often misled by wrong tests that other workers had written.
+  - **Decision step** (user request 12-25; J77–J79): gpt-oss Low works out the value a failing worker-written test should expect, without seeing the test's or the code's value.
+    - On 68 stored development mismatches it decided 54, all correctly, and excused 0 of 29 real bugs, in a median of 25 s. It can replace a High replan (median 82 min).
+    - Dedicated decision models (laya 421M, tev1 4B, Nemotron 8B) missed the pass bar.
+  - **Candidate 4** (`FROZEN_CANDIDATE_4.json` `ed53c521…`), developed on DEV-BILLING, HO2-A and HO2-B (J77–J89; last development batch 2/3 sealed passes in 3.0 h):
+    - decision step, diagnosis in words, cheap fix rounds and request tests, all with gpt-oss Low;
+    - High replans only while given tests fail;
+    - undo of regressions, and a stop at the first repeat;
+    - a fresh model load per worker session (the server's prompt cache had slowed the 14B to about 1 token/s, J84).
+  - **Candidate 4 on the fourth sealed set** (12 runs, J90–J92, report §6.4): adaptive **2/8** sealed passes (HO4-C twice), **0** of them a genuine team pass (audit C1); direct 1/4 (the control). Hidden tests 60/83 and 60/83 against 50/83.
+    - The whole lead is HO4-C, where the diagnosis step found the bug; without it both have 46/69. One worker with the diagnosis is the missing control (audit C2).
+    - The team fails the control task twice (6/11) where one worker passes. The request tests found the fault, but that path has no diagnosis; a pilot with one fixed both runs (J92).
+- **Status**: `DONE` (evaluation complete; full passes stay rare and do not cover the simple control)
+
+## Gate 34 (Exp 8 Gate 4) — Report, Regression & Independent Audit
+- **Problem**: Deliver `EXPERIMENT_8_JOURNAL.md`, `EXPERIMENT_8_REPORT.md` (local comparison table, a verdict for each goal, a walkthrough of a real High → Qwen run), an independent `EXPERIMENT_8_AUDIT.md`, regression evidence and an Egyptian Arabic summary.
+- **Verification Evidence**:
+  - **Interim audit, part 1** (cut-off 2026-12-17 14:05): **SIGNED OFF WITH CORRECTIONS**.
+    - 0 critical, 0 major and 14 minor findings.
+    - 21 of the 22 stored sealed evaluations were reproduced exactly. The 22nd, the `invalid_tooling` run, was stored as 0/0 because pytest could not start, and it is not counted anywhere.
+    - The corrections are applied (J42; the three missing journal pointers were added in J66).
+  - **Closure audit, part 2** (cut-off 2026-12-22 02:10): **SIGNED OFF WITH CORRECTIONS**.
+    - 0 critical, 2 major and 9 minor findings:
+      - B1, the Ollama runtime changed twice at host restarts;
+      - B2, the HO3-C pass came from planner-written code.
+    - All 23 stored sealed evaluations were reproduced, and the Exp 8 suite passed (320).
+    - The corrections are applied (J66; B11 with candidate 4's package).
+  - Report sections 1, 2, 6.4, 7, 8 and 9 are written up to J92.
+  - **Audit part 3** (candidate 3's repeats, Track C, candidate 4): **SIGNED OFF WITH CORRECTIONS**, 0 critical, 3 major (C1–C3) and 10 minor findings. All 41 sealed results reproduced. The corrections are applied (J93).
+  - Full regression with the project environment: 788 passed, 1 deselected (the live-server test, which writes into the research database). UI build ok.
+- **Status**: `DONE` (PASS)

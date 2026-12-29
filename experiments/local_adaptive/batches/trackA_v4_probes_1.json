@@ -1,0 +1,15 @@
+{
+  "id": "trackA_v4_probes_1",
+  "items": [
+    {
+      "label": "A11_v4_high_DEV-BILLING_s42",
+      "args": ["track-a", "probe", "--label", "A11_v4_high_DEV-BILLING_s42", "--task", "DEV-BILLING",
+               "--prompt-version", "v4", "--effort", "high"]
+    },
+    {
+      "label": "A11_v4_high_DEV-IMPORT_s42",
+      "args": ["track-a", "probe", "--label", "A11_v4_high_DEV-IMPORT_s42", "--task", "DEV-IMPORT",
+               "--prompt-version", "v4", "--effort", "high"]
+    }
+  ]
+}

@@ -1,0 +1,1908 @@
+{
+  "budgets": {
+    "frontier_codex_gpt62sol": {
+      "downstream_matched": {
+        "executor_online_seconds": 240,
+        "planner_timeout_seconds": 120,
+        "verification_reserve_seconds": 30
+      },
+      "total_matched": {
+        "missing_reason": "provider_token_cap_unsupported",
+        "supported": false
+      }
+    },
+    "local_ollama_gpt_oss_20b": {
+      "downstream_matched": {
+        "executor_max_requests": 24,
+        "executor_max_tool_calls": 24,
+        "executor_online_seconds": 240,
+        "executor_tokens": 16000,
+        "num_ctx": 16384,
+        "planner_max_tokens": 2048,
+        "planner_timeout_seconds": 120,
+        "verification_reserve_seconds": 30
+      },
+      "total_matched": {
+        "num_ctx": 16384,
+        "shared_max_requests": 24,
+        "shared_max_tool_calls": 24,
+        "shared_online_seconds": 240,
+        "shared_total_tokens": 16000,
+        "verification_reserve_seconds": 30
+      }
+    },
+    "study2_matrix": {
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "formats": [
+        "natural_language",
+        "strict_json"
+      ],
+      "max_tokens": [
+        1536,
+        4096,
+        8192
+      ],
+      "model": "gpt-oss:20b",
+      "num_ctx": 16384,
+      "timeouts_seconds": [
+        150,
+        600
+      ]
+    }
+  },
+  "experiment_study1": "adaptive_prompting_study1",
+  "experiment_study2": "adaptive_prompting_study2",
+  "fixtures": {
+    "AP-D01": {
+      "agent_files_sha256": "88b2f64697d7876b6e36f2fc2e8531bb66b049111614ca2ab687ee0d0d93e8fb",
+      "category": "localized_fix",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "bucket.py"
+      ],
+      "expected_delegation_regime": "single_sufficient",
+      "gold_files_sha256": "599f301aaf623df7d3ab19b07b0612cf2a507a686fe7b88f564d10176c87aa2d",
+      "hidden_test_sha256": "3d726538013001b5ffe85b8a899458bab1be0a02b68dc66007cce53b3ed82bd3",
+      "id": "AP-D01",
+      "public_files": [
+        "bucket.py",
+        "models.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "3453ca9324787f8d24c0b15fa008722f5ac0c010077b797a0673eae9bf9064ab",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "dev",
+      "task": "Fix the token-bucket rate limiter in the repository so that: (R1) refilled tokens never exceed `capacity` even after long idle periods; (R2) when `consume(cost, now)` rejects a request because `cost` exceeds available tokens, neither the stored token balance nor `last_ts` is mutated (preserving partial refill progress for later calls); (R3) `consume` raises `ValueError` whenever `cost <= 0` or `now < last_ts`. Do not modify the read-only `models.py` module.",
+      "title": "Monotonic token-bucket rate limiter clamp & rejection state"
+    },
+    "AP-D02": {
+      "agent_files_sha256": "7eb72048ef8cd3a0569231195a89a07903613b86773edf071e2016b183ae93c5",
+      "category": "multi_file_contract",
+      "deliberate_public_fail_recovery": true,
+      "edit_regions": {},
+      "editable_files": [
+        "rebates.py",
+        "invoice.py"
+      ],
+      "expected_delegation_regime": "optional_specialist",
+      "gold_files_sha256": "46a7f6039734949752e11f2129a52dce32dacf667c633aa4f6d3f9f9768031f2",
+      "hidden_test_sha256": "140811a43f81394b0a03d31e6fe376325d4c9918c09646ee750e0eb4b622f0ed",
+      "id": "AP-D02",
+      "public_files": [
+        "invoice.py",
+        "money.py",
+        "rebates.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "8338903be3ec720039162568bd64435dc1353528d4e44a1bf6a018d5795a3e45",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "dev",
+      "task": "Fix the multi-file invoice settlement workflow so all modules agree on the rebate and tax contract: (R1) `rebates.compute_rebate_cents(subtotal_cents, tier, cap_cents)` must convert tier basis points (`bronze=0`, `silver=250` bps = 2.5%, `gold=500` bps = 5.0%, `platinum=1000` bps = 10.0%; unknown tiers raise `ValueError`) using half-up integer cent rounding via `money.round_half_up_cents` and cap the rebate at `min(cap_cents, subtotal_cents)`; (R2) `invoice.settle_invoice` must subtract the capped rebate from `subtotal_cents` *before* computing sales tax (not after), using `money.round_half_up_cents` for `tax_cents` on the discounted net amount; (R3) `credit_applied_cents` reduces the post-tax total down to a floor of `0` cents (never negative), returning `{'subtotal_cents', 'rebate_cents', 'taxable_cents', 'tax_cents', 'total_due_cents'}`. Keep `money.py` unchanged.",
+      "title": "Tiered rebate basis-points contract & post-rebate tax order"
+    },
+    "AP-D03": {
+      "agent_files_sha256": "42777882a6e34891d10ad2a8ebd4a146e8374512ab5f0126d0707126761ea23c",
+      "category": "independent_workstreams",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "ndjson_reader.py",
+        "kv_reader.py",
+        "aggregator.py"
+      ],
+      "expected_delegation_regime": "parallel_workstreams",
+      "gold_files_sha256": "dd6b46ba0d565a48e64c6e73719ba5f668ad8c9c32f240657d09a4faa83e4f8a",
+      "hidden_test_sha256": "06f9f67d8fb809b1445435d58d6615c16460d880ad52ea30ab0de450c3e8b438",
+      "id": "AP-D03",
+      "public_files": [
+        "aggregator.py",
+        "kv_reader.py",
+        "ndjson_reader.py",
+        "schema.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "a8e2da0a46aae6b288cc8894fff5282aedf6c538dcae34cdb98201c72bd1cc02",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "dev",
+      "task": "Complete and fix the telemetry ingestion pipeline across the two reader modules and the aggregator: (R1) `ndjson_reader.parse_ndjson_events(text)` must ignore blank lines and `#` comment lines, preserve valid `duration_ms == 0` events (do not drop zero-duration records!), and normalize `ok` status case-insensitively (`'ok'`, `'OK'`); (R2) `kv_reader.parse_kv_events(text)` must parse `key=value` whitespace-separated tokens per line, strip surrounding double quotes on values (e.g. `service=\"auth-api\"`), and normalize `status` case-insensitively (`status=OK` -> `ok=True`); (R3) `aggregator.summarize_streams(ndjson_text, kv_text)` must combine records from `ndjson_reader` followed by `kv_reader`, deduplicate by `event_id` keeping the *first* occurrence seen, and return per-service dicts with `count`, `error_count`, and `median_duration_ms` (exact float/int median). Keep `schema.py` unchanged.",
+      "title": "Dual telemetry stream readers & deduplicated service rollup"
+    },
+    "AP-H01": {
+      "agent_files_sha256": "6733e049823c524b1f0eeaa4089573601f5d1c4e72a0ada185afc5d4f213895d",
+      "category": "localized_fix",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "windows.py"
+      ],
+      "expected_delegation_regime": "single_sufficient",
+      "gold_files_sha256": "f84bfff9aa9bbaacf082996fac90a042909e2b276b088be3d53db3f52e3d6a0c",
+      "hidden_test_sha256": "96a63992672fc02dcc4e160ed106ac9eef5a43da1fc2bb8efc9096062d1b1e35",
+      "id": "AP-H01",
+      "public_files": [
+        "test_public.py",
+        "types_win.py",
+        "windows.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "f08090378a1684f2292670fc979b21c43e074be0e365eb21b4dacf2c8ff28a04",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Fix `windows.py` for half-open maintenance intervals `[start, end)`: (R1) raise `ValueError` if `total_span < 0` or any interval has a negative `start` or `end`; (R2) ignore empty/degenerate intervals where `start >= end`, and coalesce both overlapping AND adjacent touching intervals (`prev_end == next_start`) in sorted order; (R3) in `remaining_uptime(total_span, intervals)`, clip coalesced intervals to `[0, total_span]` before subtracting blackout time so intervals extending beyond `total_span` do not over-subtract uptime. Do not modify `types_win.py`.",
+      "title": "Half-open maintenance blackout window coalescer & clipped uptime"
+    },
+    "AP-H02": {
+      "agent_files_sha256": "7d357e40642736f3b445ec94afc721211d59bd8ebe7f840b62733b32056b38d9",
+      "category": "localized_fix",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "balancer.py"
+      ],
+      "expected_delegation_regime": "single_sufficient",
+      "gold_files_sha256": "b51742f3ef274ad9597853f984e0866e14df8b259e7301ab11347f727f4da19d",
+      "hidden_test_sha256": "e8012125f1ce7e4b9711e888736e360083f381942e89a1e45957a8f8e5ccf7f7",
+      "id": "AP-H02",
+      "public_files": [
+        "balancer.py",
+        "endpoint.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "38a5aaa158b72ea1f9e04fdec343742d28d0fbc07778c5aa1c87268bd2cf329d",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Fix the smooth weighted round-robin load balancer in `balancer.py`: (R1) ignore endpoints where `healthy is False` or `weight <= 0` when computing `total_weight` and selecting a backend, and reset `current_weight = 0` for unhealthy endpoints so they do not accumulate stale weight while down; (R2) on each `pick()` step, add each eligible healthy endpoint's `weight` to its `current_weight`, choose the eligible endpoint with the highest `current_weight` breaking ties by lexicographically smallest `endpoint_id`, and subtract `total_weight` from the chosen endpoint's `current_weight`; (R3) raise `LookupError` when no healthy endpoint with `weight > 0` is available. Keep `endpoint.py` unchanged.",
+      "title": "Smooth weighted round-robin selector with unhealthy node isolation"
+    },
+    "AP-H03": {
+      "agent_files_sha256": "b159705fb0c4cfdbd42f69bb55003c7b52012b1bc80bda518359c95244241592",
+      "category": "localized_fix",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "ttl_cache.py"
+      ],
+      "expected_delegation_regime": "single_sufficient",
+      "gold_files_sha256": "0ff9edbad8dcd2d93e03a62176bef90801f45a56bb5ac2466bec131711b56882",
+      "hidden_test_sha256": "330511149246ae7f66858e39c70f9bba161242a33330e253ede070c436e745ed",
+      "id": "AP-H03",
+      "public_files": [
+        "clock.py",
+        "test_public.py",
+        "ttl_cache.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "867c5227d1d74621801a474157602f27cf543cf743f05f6d8fa61fd84c3c4309",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Fix `TTLCache` in `ttl_cache.py` without changing `TTLCache.capacity_limit` or `clock.py`: (R1) treat an entry as expired when `now >= expires_at` (inclusive boundary), removing it on `get(key, now)` and returning `default` without counting as a hit; (R2) in `put(key, value, now, ttl=None)`, purge all expired entries *before* checking capacity so an expired entry never causes eviction of a live LRU entry; (R3) updating an existing live key in `put` must update its value, new `expires_at`, and MRU recency without evicting any other live entry.",
+      "title": "Bounded TTL-LRU cache expiry-before-eviction & inclusive boundary"
+    },
+    "AP-H04": {
+      "agent_files_sha256": "a1e710a24b6ca2e97e16ded98a45586986961834bac189ff18018ca4a22a2a04",
+      "category": "multi_file_contract",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "cursor.py",
+        "store.py"
+      ],
+      "expected_delegation_regime": "optional_specialist",
+      "gold_files_sha256": "40ead9c975fc572c52927350fbb1787392c64ff65ac2246b0c925766eea5063f",
+      "hidden_test_sha256": "f162e6b80fddd12a1630d4a3b69c0a652af6ea1d5e0eef0e8f8772e3e3fbfe92",
+      "id": "AP-H04",
+      "public_files": [
+        "cursor.py",
+        "records.py",
+        "store.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "b3a0f7eef0a263fc786610a1f490f7366cb49e801a45acfb667a859bc26d2e01",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Update `cursor.py` and `store.py` so keyset pagination is lossless across identical timestamps: (R1) `cursor.encode_cursor(created_ms, record_id)` and `cursor.decode_cursor(token)` must round-trip both `created_ms: int` and `record_id: str` via URL-safe base64 JSON, raising `ValueError('invalid cursor')` on malformed base64, invalid JSON, or missing/wrong-typed fields; (R2) `store.query_page(records, limit, after=None)` must sort ascending by `(created_ms, record_id)`, filter strictly `(r.created_ms, r.record_id) > after_key` when `after` is supplied, and raise `ValueError` if `limit <= 0`; (R3) `has_more` must be `True` ONLY when strictly more than `limit` matching records exist (not when exactly `limit` records remain!), and `next_cursor` must be `None` whenever `has_more` is `False`. Keep `records.py` unchanged.",
+      "title": "Composite keyset cursor codec & tie-safe ledger pagination"
+    },
+    "AP-H05": {
+      "agent_files_sha256": "975c34fbc1c18b14272254273e15ea332f2a431a44bd4c9b47c3a374ff2fe3a6",
+      "category": "multi_file_contract",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "retry_policy.py",
+        "executor_dag.py"
+      ],
+      "expected_delegation_regime": "optional_specialist",
+      "gold_files_sha256": "319cbedc05fc26374cf4ef80a9abd03e4d274fe48248434bc8f3b3addf03abbb",
+      "hidden_test_sha256": "2f06049c710bb9746500aa2059f7eba3ad42bfadb227073453fe8c424d03350c",
+      "id": "AP-H05",
+      "public_files": [
+        "errors.py",
+        "executor_dag.py",
+        "retry_policy.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "e903d0e200a0630af1d0dfeaa615edd5ffcf31eb9d7c6d432e03f01c69dd628a",
+      "requirement_ids": [
+        "R1",
+        "R2"
+      ],
+      "split": "held_out",
+      "task": "Fix `retry_policy.py` and `executor_dag.py` (`errors.py` is read-only, and do not alter `format_summary` in `executor_dag.py`): (R1) `retry_policy.compute_backoff(exc, attempt, max_retries, base_delay, max_delay)` must return `None` immediately for `PermanentStepError` (zero retries allowed) or when `attempt > max_retries`, and for `TransientStepError` return `min(max_delay, base_delay * (2 ** (attempt - 1)))` (`attempt` is 1-based: attempt 1 -> `base_delay`); (R2) `executor_dag.run_dag(steps, policy)` must execute steps in dependency order, retry transient failures using `policy` recording total `attempts` and accumulated `backoff_sec`, and when any step ends in `'failed'` or `'blocked'`, mark all of its direct and transitive dependents as `'blocked'` (`attempts=0`, never invoking their `fn`!) while still running independent healthy branches.",
+      "title": "DAG step retry classification & blocked downstream propagation"
+    },
+    "AP-H06": {
+      "agent_files_sha256": "8613626acdbb4460e8481b81c1bbaf52d836355d1dbc7521c4981cf283f4ba8a",
+      "category": "multi_file_contract",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "signature.py",
+        "verifier.py"
+      ],
+      "expected_delegation_regime": "optional_specialist",
+      "gold_files_sha256": "d5b0a3fba262dcb68a6d2328131187535aec48ea7625c32affb221fa2f6e3efe",
+      "hidden_test_sha256": "1f0ba8a64dc9cdb6c451e4486ceaf790ef9ced42b0779fb51629239206b30ef1",
+      "id": "AP-H06",
+      "public_files": [
+        "constants.py",
+        "signature.py",
+        "test_public.py",
+        "verifier.py"
+      ],
+      "public_smoke_only": true,
+      "public_test_sha256": "3a3e2cb492cac40459945ec06f7400caaaf5523c7c7674e9b8ecf25008a2c861",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Harden the webhook signing and verification contract across `signature.py` and `verifier.py` (note: the public smoke test only exercises a basic happy-path call, so inspect both files carefully!): (R1) `signature.sign_webhook(secret, timestamp, nonce, raw_body)` must sign the canonical string `f'{timestamp}.{nonce}.{raw_body}'` using HMAC-SHA256 hex digest (currently `nonce` is omitted from the HMAC input!); (R2) `signature.verify_hmac(secret, timestamp, nonce, raw_body, header_sig)` must accept an optional case-insensitive `'sha256='` prefix on `header_sig`, reject empty/non-hex signatures cleanly (`False`), and compare digests with `hmac.compare_digest`; (R3) `verifier.WebhookVerifier.accept(timestamp, nonce, raw_body, header_sig, now)` must reject timestamps outside `abs(now - timestamp) <= tolerance_sec`, evict cached nonces older than `now - tolerance_sec`, reject duplicate live nonces, and record a `nonce` in the replay cache *only* when both timestamp and signature checks succeed! Keep `constants.py` unchanged.",
+      "title": "Signed webhook nonce-bound HMAC & replay cache pruning"
+    },
+    "AP-H07": {
+      "agent_files_sha256": "0598358db02a7ab72dad3be8de5a381d8092ada097ae4e49ab8871ff16311364",
+      "category": "independent_workstreams",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "ini_loader.py",
+        "env_loader.py",
+        "merger.py"
+      ],
+      "expected_delegation_regime": "parallel_workstreams",
+      "gold_files_sha256": "803daacb8faea632c4da725522fb24e20a8a2cf23ddbb7cefa309eb3c94df362",
+      "hidden_test_sha256": "20bca8c4b5f936948b4056c7d59072fde5fbe51c4749c81dd5c29ced68a5ed21",
+      "id": "AP-H07",
+      "public_files": [
+        "env_loader.py",
+        "ini_loader.py",
+        "merger.py",
+        "spec.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "d3131ffd350008c4f8910fe3eda338142e75b178af282a8b53d45ed3366517a5",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Implement and fix the configuration loading workstreams (`ini_loader.py`, `env_loader.py`) and integrate them in `merger.py` (keep `spec.py` unchanged): (R1) `ini_loader.load_ini_config(text)` must parse `[section]` headers (lowercased) and `key = value` pairs (lowercased keys), strip inline `;` comments ONLY when outside double quotes, unquote double-quoted string values, and coerce unquoted scalars (`true/yes -> True`, `false/no -> False`, base-10 ints -> `int`, comma-separated `[a, b]` -> `list[str]`); (R2) `env_loader.load_env_config(environ, prefix='APP')` must read ONLY keys matching `f'{prefix}__<SECTION>__<KEY>'` (ignoring single-underscore `APP_FOO` or other prefixes!), lowercase `section` and `key`, and apply the same scalar/list coercion; (R3) `merger.build_validated_config(defaults, ini_text, environ, schema)` must deep-merge `defaults < ini < env` without mutating `defaults`, verify every `ConfigField` in `schema` (checking `required` presence and exact Python type `bool`, `int`, `str`, `list` — note `bool` is NOT a valid `int`!), and raise `ConfigValidationError` with `.invalid_paths` sorted alphabetically if any fail.",
+      "title": "INI + double-underscore ENV config loaders & validated deep merger"
+    },
+    "AP-H08": {
+      "agent_files_sha256": "5d469ba9b915c3ed7e4e61775a04a75b11372ebd87b61b4c1eda5c7f5f4c6eef",
+      "category": "independent_workstreams",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "warehouse_alloc.py",
+        "digital_license.py",
+        "checkout.py"
+      ],
+      "expected_delegation_regime": "parallel_workstreams",
+      "gold_files_sha256": "0fecec8e45b358d71cd2bf068635b4c2d60f042d932f5ac05362b5844cf3d64d",
+      "hidden_test_sha256": "97439e05f86a4715f49e314367ec7310d17a7734a2b4df5871c178fbd59d79c3",
+      "id": "AP-H08",
+      "public_files": [
+        "checkout.py",
+        "digital_license.py",
+        "domain.py",
+        "test_public.py",
+        "warehouse_alloc.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "1f9288c6c48144915c1d2016333e1ccc61fc2c6255f2d2b143ead225e69bdb3e",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Fix the physical warehouse allocator (`warehouse_alloc.py`), the digital license allocator (`digital_license.py`), and the transactional coordinator (`checkout.py`) without editing `domain.py`: (R1) `warehouse_alloc.WarehouseInventory.reserve(order_id, sku, qty)` must allocate across multiple bins ordered by `(expiry_day, bin_id)` (FEFO), splitting `qty` across bins when needed, and if total stock across bins is insufficient it must raise `InsufficientCapacityError` WITHOUT mutating any bin quantities; also provide `release(order_id)` restoring bins; (R2) `digital_license.LicensePool.reserve(order_id, sku, seats)` must be idempotent per `(order_id, sku)` (returning the existing reservation without double-charging `used_seats` if called again with the same `seats`), raise `InsufficientCapacityError` when `used_seats + seats > max_seats`, and support `release(order_id)`; (R3) `checkout.place_mixed_order(order_id, items, warehouse, licenses)` must reserve all physical (`kind='physical'`) and digital (`kind='digital'`) items, and if ANY item fails, roll back all reservations already made for `order_id` across both subsystems before re-raising `InsufficientCapacityError`.",
+      "title": "FEFO warehouse bin splitter, idempotent digital seats & atomic checkout"
+    },
+    "AP-H09": {
+      "agent_files_sha256": "15362495581f7e14c4cdc426ba13038710c01d9170534be5cb6abee12c9fe1f9",
+      "category": "independent_workstreams",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "pii_rules.py",
+        "secret_rules.py",
+        "sanitizer.py"
+      ],
+      "expected_delegation_regime": "parallel_workstreams",
+      "gold_files_sha256": "396c5da2b2fa5d19233addc9141f29a85ed71713381ffe4411f35e64365daf02",
+      "hidden_test_sha256": "553d99ce54f8025cb11f5b8d684cef48b53cae89f899507530c58cd7bbeb6a44",
+      "id": "AP-H09",
+      "public_files": [
+        "models_log.py",
+        "pii_rules.py",
+        "sanitizer.py",
+        "secret_rules.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "ed74b6e7bbfe37e69b5c1e41ac6c595a892114d60d6ffcecb99e4eb41c7e1745",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Fix the PII redactor (`pii_rules.py`), credential redactor (`secret_rules.py`), and recursive audit log sanitizer (`sanitizer.py`) without modifying `models_log.py`: (R1) `pii_rules.redact_pii(text)` must replace email addresses with `'[EMAIL]'` and replace 13–19 digit sequences (allowing single spaces or hyphens between digit groups) with `'[CARD]'` **ONLY** when they pass the Luhn checksum (leaving non-Luhn numeric IDs like order numbers or timestamps untouched!), returning `(new_text, emails_count, cards_count)`; (R2) `secret_rules.redact_secrets_text(text)` must replace `Bearer <token>` values with `'Bearer [SECRET]'`, `(api_key|token|secret)=<non-whitespace-or-quoted-value>` values with `'<key>=[SECRET]'` (case-insensitive key match, preserving original key casing), and standalone `tok_[A-Za-z0-9]{12,}` tokens with `'[SECRET]'`, returning `(new_text, secrets_count)`; (R3) `sanitizer.sanitize_entry(entry)` must recursively sanitize strings across nested dicts, lists, and tuples in `LogEntry.payload` WITHOUT mutating the caller's input dicts/lists, applying secret redaction before PII redaction and returning `(new_entry, RedactionReport)` with exact total counts.",
+      "title": "Luhn-aware PII redactor, credential scrubber & immutable audit sanitizer"
+    },
+    "AP-H10": {
+      "agent_files_sha256": "3171284235c7c9c4e4b3aa45e8f30d890eeb0893e8226b53d8b3f5fc121029fb",
+      "category": "debugging_regression",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "cron_match.py",
+        "scheduler.py"
+      ],
+      "expected_delegation_regime": "optional_specialist",
+      "gold_files_sha256": "10d09d0203f0499478fed8c1f15548ef81bbb0ed829426054b0e70ba917b4198",
+      "hidden_test_sha256": "b8fe214ffc93141e3f502f611a7b52b490a63886a17535f1b01edb31639e668b",
+      "id": "AP-H10",
+      "public_files": [
+        "cron_match.py",
+        "scheduler.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": true,
+      "public_test_sha256": "2d3a979ffafcec51d9b0e69e4d50e1f798071422014d39f2fe5ef5227b4bd45b",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Debug and fix `cron_match.py` and `scheduler.py` without breaking existing wildcard/list/range cron expressions (note: `test_public.py` only runs a smoke check that already passes!): (R1) in `cron_match.py`, range-with-step expressions `start-end/step` must match values `v` in `[start, end]` where `(v - start) % step == 0` (currently it checks `v % step == 0`, which breaks odd-offset ranges like `5-59/15`!), and `*/step` must match `(v - field_min) % step == 0`; (R2) standard Vixie cron day matching: when BOTH `day_of_month` (field 3) AND `day_of_week` (field 5) are restricted (i.e. neither field string is `'*'`), a timestamp matches the day check if `day_of_month` matches **OR** `day_of_week` matches; when either field is `'*'`, both must match as usual (`*` matches all); note Python `weekday()` vs cron DOW `0=Sun, 1=Mon..6=Sat` (also accept `7=Sun`)!; (R3) `scheduler.next_run_after(expr, dt)` must strictly advance to at least the next minute after `dt` (zeroing seconds/microseconds and never returning `dt` itself even if `dt` lands on a matching minute!).",
+      "title": "Cron range-step offset alignment, DOM/DOW OR-semantics & strict next-minute tick"
+    },
+    "AP-H11": {
+      "agent_files_sha256": "54f9fb35f86217605981c9443c8207c3b7dc83d523939c9fb14a783cdb0c5c80",
+      "category": "debugging_regression",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "dep_graph.py",
+        "build_cache.py"
+      ],
+      "expected_delegation_regime": "optional_specialist",
+      "gold_files_sha256": "63d2a4520dd816f1c5061d555d446fc94da17f126f5cbba89e185a5901026674",
+      "hidden_test_sha256": "9bd4f76d677b8189e3662450880c3c943bcccff742b94fe426cb7e62fb3cd562",
+      "id": "AP-H11",
+      "public_files": [
+        "build_cache.py",
+        "dep_graph.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": true,
+      "public_test_sha256": "4dfeaf94cda507068f74e6ac4c5ff956fecede31e2d5890be131dba9037412c8",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Debug and fix `dep_graph.py` and `build_cache.py` (note: `test_public.py` only covers a 1-hop smoke test that already passes!): (R1) `dep_graph.DependencyGraph.impacted_by(changed_node)` must return the full **transitive** set of affected nodes (including `changed_node` itself and multi-hop reverse dependents) without looping infinitely on diamond DAGs or cycles; (R2) when `set_dependencies(node, new_deps)` updates a node's upstream dependencies, it must remove stale reverse links from any previous upstream dependency no longer in `new_deps` so changing an old dependency does not trigger phantom invalidations; (R3) `build_cache.BuildCache.invalidate_from(changed_node)` must evict cached outputs ONLY for `graph.impacted_by(changed_node)` while preserving cached outputs of unaffected sibling/upstream nodes.",
+      "title": "Transitive diamond DAG cache invalidation & stale reverse-edge cleanup"
+    },
+    "AP-H12": {
+      "agent_files_sha256": "a8b45e4e0c9e32f8762340fffd022a836f581a5269296cce3c9a552301875a45",
+      "category": "debugging_regression",
+      "deliberate_public_fail_recovery": false,
+      "edit_regions": {},
+      "editable_files": [
+        "parser_csv.py",
+        "quota_ledger.py",
+        "importer.py"
+      ],
+      "expected_delegation_regime": "optional_specialist",
+      "gold_files_sha256": "4f8c4cb6aa9a2880a4ef94aa4d687ed1ad7150300406efab65edd8f0adecffd1",
+      "hidden_test_sha256": "4cbacbd7756ffdcaddea727902ee0926aae56fc7925813cc07c5fa5403a40b0e",
+      "id": "AP-H12",
+      "public_files": [
+        "importer.py",
+        "parser_csv.py",
+        "quota_ledger.py",
+        "test_public.py"
+      ],
+      "public_smoke_only": false,
+      "public_test_sha256": "47bd736f893eec573d04c0c91fa8268b9e9eb716bce17053d8bec6cf75666a70",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "split": "held_out",
+      "task": "Debug and fix the quota batch import bugs across `parser_csv.py`, `quota_ledger.py`, and `importer.py`: (R1) `parser_csv.parse_csv_rows(csv_text, errors=None)` must NOT leak parse errors across separate calls via a mutable default list, and must accept `'0'` as a valid integer delta (`delta = 0`) instead of treating zero as missing; (R2) `quota_ledger.QuotaLedger.apply_delta(account, delta)` must reject any update that would make an account balance negative (`current + delta < 0`) by raising `QuotaUnderflowError` BEFORE mutating the stored balance; (R3) `importer.import_quota_batch(ledger, csv_text, strict=True)` must be atomic when `strict=True`: if ANY parse error or `QuotaUnderflowError` occurs during the batch, all balance changes from earlier rows of THAT batch must be rolled back while **preserving all pre-existing account balances** that were in `ledger` prior to `import_quota_batch`! When `strict=False`, valid non-underflowing rows apply in order and invalid/underflowing rows are recorded in `skipped`.",
+      "title": "CSV quota batch default-arg leak, zero-delta handling & strict rollback preservation"
+    }
+  },
+  "manifest_hash": "7c0ec805d79f294bc1155092c29f16dcce226b1e0e4f0c6e11c393bbef491bb0",
+  "prompt_hashes": {
+    "canonical_bundle_sha256": "ebbb2c9622777276ffc1b18934cfd7662c801153794adcd71ac95965dc0f464e",
+    "local_executor_system_sha256": "090f52b211b95ee6becac1a9c967f123e38048cac99de0412e1f2c80d243c9c8",
+    "planner_prompt_c_sha256": "85bd79777348f244620b5ea8233fb194bc086695cb2ed0b561c198de1b71e432",
+    "snapshot_max_bytes": "4096",
+    "snapshot_rule_id": "lexicographic_tree_ast_and_head_4096b_v1",
+    "static_instruction_b_sha256": "df12ca50c7dd4b9a120ed3077ab69a2e77c28e1e348ff291bad6127bf2c81ec3"
+  },
+  "schedule": {
+    "dev": [
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-D01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-D01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-D01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-D01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-D01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-D02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-D02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 2,
+        "case_id": "AP-D02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 3,
+        "case_id": "AP-D02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-D02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-D03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-D03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 2,
+        "case_id": "AP-D03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-D03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-D03",
+        "seed": 42,
+        "trial": 1
+      }
+    ],
+    "held_out": [
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-H01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-H01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-H01",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 2,
+        "case_id": "AP-H02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 3,
+        "case_id": "AP-H02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-H02",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-H03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 2,
+        "case_id": "AP-H03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H03",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H04",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-H04",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 2,
+        "case_id": "AP-H04",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H04",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-H04",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H05",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H05",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H05",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 3,
+        "case_id": "AP-H05",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H05",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 0,
+        "case_id": "AP-H06",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H06",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H06",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H06",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 4,
+        "case_id": "AP-H06",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H07",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H07",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H07",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H07",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H07",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H08",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H08",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-H08",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H08",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H08",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 0,
+        "case_id": "AP-H09",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-H09",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H09",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 3,
+        "case_id": "AP-H09",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H09",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H10",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H10",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-H10",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-H10",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-H10",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H11",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 1,
+        "case_id": "AP-H11",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H11",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-H11",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H11",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 0,
+        "case_id": "AP-H12",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-H12",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 2,
+        "case_id": "AP-H12",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H12",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 4,
+        "case_id": "AP-H12",
+        "seed": 42,
+        "trial": 1
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H01",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H01",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H01",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-H01",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-H01",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H02",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 1,
+        "case_id": "AP-H02",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H02",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H02",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H02",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H03",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H03",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H03",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-H03",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 4,
+        "case_id": "AP-H03",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 0,
+        "case_id": "AP-H04",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-H04",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 2,
+        "case_id": "AP-H04",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 3,
+        "case_id": "AP-H04",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-H04",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 0,
+        "case_id": "AP-H05",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 1,
+        "case_id": "AP-H05",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H05",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H05",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H05",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 0,
+        "case_id": "AP-H06",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 1,
+        "case_id": "AP-H06",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 2,
+        "case_id": "AP-H06",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 3,
+        "case_id": "AP-H06",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 4,
+        "case_id": "AP-H06",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 0,
+        "case_id": "AP-H07",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 1,
+        "case_id": "AP-H07",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H07",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-H07",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 4,
+        "case_id": "AP-H07",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 0,
+        "case_id": "AP-H08",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-H08",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-H08",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H08",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H08",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 0,
+        "case_id": "AP-H09",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H09",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H09",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 3,
+        "case_id": "AP-H09",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 4,
+        "case_id": "AP-H09",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 0,
+        "case_id": "AP-H10",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H10",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H10",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 3,
+        "case_id": "AP-H10",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 4,
+        "case_id": "AP-H10",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H11",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H11",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H11",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 3,
+        "case_id": "AP-H11",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H11",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 0,
+        "case_id": "AP-H12",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H12",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-H12",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 3,
+        "case_id": "AP-H12",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H12",
+        "seed": 43,
+        "trial": 2
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 0,
+        "case_id": "AP-H01",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 1,
+        "case_id": "AP-H01",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H01",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 3,
+        "case_id": "AP-H01",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H01",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 0,
+        "case_id": "AP-H02",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 1,
+        "case_id": "AP-H02",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H02",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H02",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H02",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 0,
+        "case_id": "AP-H03",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H03",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-H03",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H03",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 4,
+        "case_id": "AP-H03",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 0,
+        "case_id": "AP-H04",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 1,
+        "case_id": "AP-H04",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H04",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 3,
+        "case_id": "AP-H04",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H04",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H05",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 1,
+        "case_id": "AP-H05",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 2,
+        "case_id": "AP-H05",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H05",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 4,
+        "case_id": "AP-H05",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H06",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H06",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H06",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H06",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 4,
+        "case_id": "AP-H06",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 0,
+        "case_id": "AP-H07",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H07",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H07",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 3,
+        "case_id": "AP-H07",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 4,
+        "case_id": "AP-H07",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 0,
+        "case_id": "AP-H08",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 1,
+        "case_id": "AP-H08",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 2,
+        "case_id": "AP-H08",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 3,
+        "case_id": "AP-H08",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 4,
+        "case_id": "AP-H08",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H09",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 1,
+        "case_id": "AP-H09",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 2,
+        "case_id": "AP-H09",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 3,
+        "case_id": "AP-H09",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 4,
+        "case_id": "AP-H09",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 0,
+        "case_id": "AP-H10",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 1,
+        "case_id": "AP-H10",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 2,
+        "case_id": "AP-H10",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H10",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H10",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 0,
+        "case_id": "AP-H11",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 1,
+        "case_id": "AP-H11",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 2,
+        "case_id": "AP-H11",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H11",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H11",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_c_task_only",
+        "block_order": 0,
+        "case_id": "AP-H12",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_b_static",
+        "block_order": 1,
+        "case_id": "AP-H12",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_d_context_aware",
+        "block_order": 2,
+        "case_id": "AP-H12",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_a_direct",
+        "block_order": 3,
+        "case_id": "AP-H12",
+        "seed": 44,
+        "trial": 3
+      },
+      {
+        "arm": "arm_e_strict_org",
+        "block_order": 4,
+        "case_id": "AP-H12",
+        "seed": 44,
+        "trial": 3
+      }
+    ],
+    "repeats": 3,
+    "schedule_seed": 20261214,
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "source_hashes": {
+    "__init__.py": "aecadf1e71c29429d43ed7f69a63650a32bbc1ea724f3241aabab3c10ed1bcf9",
+    "__main__.py": "3922158d98543c58423a8ae8d72b081f75b486f7290906d6bfe2cc848314da17",
+    "analysis.py": "e500f14115085d96467806abf5ec15f67ce50632a7c99892c040e1c5e979344a",
+    "cases.py": "d841c4a1d62650e86f3130a4e80176a654c331d5e290dfcc68bb559f886d0977",
+    "cli.py": "4ffc21b642a7e280d5157bbe13ef54bef10ab3fd20412c7549b1538f6ea94988",
+    "executor.py": "83310fa2f1c75ea9b7d5538b3c7f107f8367ef530805813a36e83a444b17b7dc",
+    "study1.py": "5a0e9ded1a425301dd1f10dea689d82dc44854234f05718d932df24eb2090167",
+    "study2.py": "64016c88c1089a586d1698e32e7862e6bf43d06724eb6f7c50f4f55716c5c499",
+    "types.py": "8520a0a0e5b6214697c8bcd44525540e51cdec35e9ce596e7e9e1a3af753f0e3"
+  },
+  "version": "1.0"
+}

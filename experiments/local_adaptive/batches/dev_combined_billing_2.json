@@ -1,0 +1,15 @@
+{
+  "id": "dev_combined_billing_2",
+  "continue_on_error": true,
+  "items": [
+    {
+      "label": "e2e_BILLING_high_v3_q14b_ck2",
+      "args": ["run", "--task", "DEV-BILLING", "--arm", "adaptive", "--effort", "high",
+               "--prompt-version", "v3", "--replan-version", "r3", "--max-replans", "2",
+               "--run-id", "exp8_dev_e2e_BILLING_high_q14b_ck2_r1", "--worker", "qwen2.5-coder:14b",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped", "--stagnation-limit", "3",
+               "--stagnation-revisits", "on", "--stagnation-outcome-revisits", "on",
+               "--check-writer-effort", "medium", "--check-writer-version", "k2"]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "check_bench_2",
+  "continue_on_error": true,
+  "items": [
+    {
+      "label": "bench_medium_k4_s42",
+      "args": [
+        "check-bench",
+        "--label",
+        "bench_medium_k4_s42",
+        "--runs",
+        "exp8_dev_e2e_BILLING_high_q14b_ck2_r1",
+        "exp8_ho_adaptive_high_B_q14b_r1",
+        "exp8_ho_adaptive_high_C_q14b_r1",
+        "exp8_ho_adaptive_high_D_q14b_r1",
+        "exp8_dev_c2_D_q14b_r1",
+        "exp8_dev_c2c_B_q14b_r1",
+        "--check-writer-predict",
+        "8192",
+        "--check-writer-effort",
+        "medium",
+        "--check-writer-version",
+        "k4"
+      ]
+    },
+    {
+      "label": "bench_medium_k4_s43",
+      "args": [
+        "check-bench",
+        "--label",
+        "bench_medium_k4_s43",
+        "--runs",
+        "exp8_dev_e2e_BILLING_high_q14b_ck2_r1",
+        "exp8_ho_adaptive_high_B_q14b_r1",
+        "exp8_ho_adaptive_high_C_q14b_r1",
+        "exp8_ho_adaptive_high_D_q14b_r1",
+        "exp8_dev_c2_D_q14b_r1",
+        "exp8_dev_c2c_B_q14b_r1",
+        "--check-writer-predict",
+        "8192",
+        "--check-writer-effort",
+        "medium",
+        "--check-writer-version",
+        "k4",
+        "--seed",
+        "43"
+      ]
+    },
+    {
+      "label": "bench_low_k4_s42",
+      "args": [
+        "check-bench",
+        "--label",
+        "bench_low_k4_s42",
+        "--runs",
+        "exp8_dev_e2e_BILLING_high_q14b_ck2_r1",
+        "exp8_ho_adaptive_high_B_q14b_r1",
+        "exp8_ho_adaptive_high_C_q14b_r1",
+        "exp8_ho_adaptive_high_D_q14b_r1",
+        "exp8_dev_c2_D_q14b_r1",
+        "exp8_dev_c2c_B_q14b_r1",
+        "--check-writer-predict",
+        "8192",
+        "--check-writer-effort",
+        "low",
+        "--check-writer-version",
+        "k4"
+      ]
+    },
+    {
+      "label": "bench_high_k4_s42_hard4",
+      "args": [
+        "check-bench",
+        "--label",
+        "bench_high_k4_s42_hard4",
+        "--runs",
+        "exp8_dev_e2e_BILLING_high_q14b_ck2_r1",
+        "exp8_ho_adaptive_high_B_q14b_r1",
+        "exp8_ho_adaptive_high_C_q14b_r1",
+        "exp8_ho_adaptive_high_D_q14b_r1",
+        "exp8_dev_c2_D_q14b_r1",
+        "exp8_dev_c2c_B_q14b_r1",
+        "--check-writer-predict",
+        "16384",
+        "--check-writer-effort",
+        "high",
+        "--check-writer-version",
+        "k4",
+        "--steps",
+        "exp8_dev_c2c_B_q14b_r1@checkwrite:0:0",
+        "exp8_ho_adaptive_high_D_q14b_r1@checkwrite:0:3",
+        "exp8_dev_c2_D_q14b_r1@checkwrite:1:0",
+        "exp8_ho_adaptive_high_B_q14b_r1@checkwrite:0:1"
+      ]
+    }
+  ]
+}

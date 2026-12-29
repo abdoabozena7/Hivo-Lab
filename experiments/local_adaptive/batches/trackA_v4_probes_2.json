@@ -1,0 +1,30 @@
+{
+  "id": "trackA_v4_probes_2",
+  "continue_on_error": true,
+  "items": [
+    {
+      "label": "A12_v4_high_DEV-BILLING_s42_np30k",
+      "args": ["track-a", "probe", "--label", "A12_v4_high_DEV-BILLING_s42_np30k", "--task", "DEV-BILLING",
+               "--prompt-version", "v4", "--effort", "high", "--num-predict", "30720"]
+    },
+    {
+      "label": "replayA12_BILLING_w3f4_checks",
+      "args": ["replay-plan", "--from-probe", "A12_v4_high_DEV-BILLING_s42_np30k", "--task", "DEV-BILLING",
+               "--run-id", "exp8_dev_replayA12_BILLING_q7b_checks_r1", "--max-replans", "0",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped",
+               "--stagnation-revisits", "on", "--plan-checks", "on"]
+    },
+    {
+      "label": "A12_v4_high_DEV-IMPORT_s42_np30k",
+      "args": ["track-a", "probe", "--label", "A12_v4_high_DEV-IMPORT_s42_np30k", "--task", "DEV-IMPORT",
+               "--prompt-version", "v4", "--effort", "high", "--num-predict", "30720"]
+    },
+    {
+      "label": "replayA12_IMPORT_w3f4_checks",
+      "args": ["replay-plan", "--from-probe", "A12_v4_high_DEV-IMPORT_s42_np30k", "--task", "DEV-IMPORT",
+               "--run-id", "exp8_dev_replayA12_IMPORT_q7b_checks_r1", "--max-replans", "0",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped",
+               "--stagnation-revisits", "on", "--plan-checks", "on"]
+    }
+  ]
+}

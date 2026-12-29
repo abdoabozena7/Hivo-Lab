@@ -1,0 +1,21 @@
+{
+  "id": "dev_v3_billing_2",
+  "continue_on_error": true,
+  "items": [
+    {
+      "label": "replayA13_BILLING_nochecks",
+      "args": ["replay-plan", "--from-probe", "A13_v3_high_DEV-BILLING_s42", "--task", "DEV-BILLING",
+               "--run-id", "exp8_dev_replayA13_BILLING_q7b_r1", "--max-replans", "0",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped", "--stagnation-limit", "3",
+               "--stagnation-revisits", "on", "--stagnation-outcome-revisits", "on"]
+    },
+    {
+      "label": "replayA13_BILLING_ck2med",
+      "args": ["replay-plan", "--from-probe", "A13_v3_high_DEV-BILLING_s42", "--task", "DEV-BILLING",
+               "--run-id", "exp8_dev_replayA13_BILLING_q7b_ck2med_r1", "--max-replans", "0",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped", "--stagnation-limit", "3",
+               "--stagnation-revisits", "on", "--stagnation-outcome-revisits", "on",
+               "--check-writer-effort", "medium", "--check-writer-version", "k2"]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "trackA_hoa_1",
+  "continue_on_error": true,
+  "items": [
+    {
+      "label": "A16_v3_high_HO-A_s42_p30720",
+      "args": [
+        "track-a",
+        "probe",
+        "--label",
+        "A16_v3_high_HO-A_s42_p30720",
+        "--task",
+        "HO-A",
+        "--prompt-version",
+        "v3",
+        "--effort",
+        "high",
+        "--num-predict",
+        "30720"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "dev_checkwriter_1",
+  "continue_on_error": true,
+  "items": [
+    {
+      "label": "replayA10_BILLING_ckmed",
+      "args": ["replay-plan", "--from-probe", "A10_v2_high_DEV-BILLING_s42", "--task", "DEV-BILLING",
+               "--run-id", "exp8_dev_replayA10_BILLING_q7b_ckmed_r1", "--max-replans", "0",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped", "--stagnation-limit", "3",
+               "--stagnation-revisits", "on", "--check-writer-effort", "medium"]
+    },
+    {
+      "label": "replayA10_IMPORT_ckmed",
+      "args": ["replay-plan", "--from-probe", "A10_v2_high_DEV-IMPORT_s42", "--task", "DEV-IMPORT",
+               "--run-id", "exp8_dev_replayA10_IMPORT_q7b_ckmed_r1", "--max-replans", "0",
+               "--worker-prompt", "w3", "--feedback", "f4", "--done-check", "scoped", "--stagnation-limit", "3",
+               "--stagnation-revisits", "on", "--check-writer-effort", "medium"]
+    }
+  ]
+}
